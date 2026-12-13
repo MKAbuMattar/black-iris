@@ -9,11 +9,11 @@ offer Ideate first.
 About 11 Agent calls and one to three minutes.
 
 - **Run it** on "council this", "run the council", "war room this",
-  "pressure-test this", "stress-test this", "debate this", or `/black-iris
+  "pressure-test this", "debate this", or `/black-iris
   council`.
-- **Otherwise only** with a real tradeoff ("should I X or Y"), plain stakes,
-  and no single right answer. Disclose up front: "About 11 Agent calls and a
-  couple of minutes; say skip for a direct answer."
+- **Untyped**, with a real tradeoff ("should I X or Y"), plain stakes, and no
+  single right answer: offer it in one line, "About 11 Agent calls and a
+  couple of minutes; say go to run it", and run it on a yes.
 - **Not** for a factual question, a creation task, or a casual "should I".
 
 ## 1. Frame the question

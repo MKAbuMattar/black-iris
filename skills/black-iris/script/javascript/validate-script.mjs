@@ -107,11 +107,11 @@ const checks = [
   {
     name: "entry-guard with import.meta.url",
     pass: /import\.meta\.url/.test(src) && /fileURLToPath/.test(src),
-    fix: "guard `main()` with `process.argv[1] === fileURLToPath(import.meta.url)` so the file is safe to import",
+    fix: "guard `main()` with `realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)`; the plain compare fails through an npm bin symlink",
   },
   {
     name: "explicit process.exit",
-    pass: /process\.exit\(/.test(src),
+    pass: /process\.exit(Code\s*=|\()/.test(src),
     fix: "exit with an explicit code (`process.exit(0)` on success, non-zero on failure)",
   },
   {

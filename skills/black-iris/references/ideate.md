@@ -2,12 +2,12 @@
 
 ## When
 
-About 10 Agent calls and 30 to 90 seconds. Typed `/black-iris ideate`,
-"ideate", "brainstorm this", or the mode by name: run it. Otherwise only
-when the question is open-ended, high-stakes (architecture, a public API, a
-real product name, a schema, a fuzzy bug), and not phrased "quick",
-"standard", "textbook", "just", or "one-line". Else answer directly and at
-most offer the mode in one sentence.
+About 8 Agent calls (5 branches, 3 deepened) and 30 to 90 seconds. Typed
+`/black-iris ideate`, "ideate", "brainstorm this", or the mode by name: run
+it. Untyped, when the question is open-ended and high-stakes (architecture, a
+public API, a real product name, a schema, a fuzzy bug) and not phrased
+"quick", "standard", "textbook", "just", or "one-line": answer directly and
+offer the mode in one line with its cost; run it on a yes.
 
 ## Phase 1: diverge, no critic
 

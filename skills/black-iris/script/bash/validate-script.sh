@@ -8,7 +8,7 @@
 #     script/bash/validate-script.sh -v <script.sh>
 #
 # Exit codes:
-#     0, score >= 80%
+#     0, score >= 90%
 #     1, score < 80%
 #     2, file not found / bad arguments
 #
@@ -39,7 +39,7 @@ OPTIONS:
     -v, --verbose   Print extra detail per check
 
 EXIT CODES:
-    0   Score >= 80%
+    0   Score >= 90%
     1   Score < 80%
     2   File not found or bad arguments
 
@@ -243,7 +243,7 @@ print_results() {
     printf "Passed: %d / %d\n" "$PASS" "$total"
     echo "============================================================"
 
-    [ "$score" -ge 80 ]
+    [ "$score" -ge 90 ]
 }
 
 main() {

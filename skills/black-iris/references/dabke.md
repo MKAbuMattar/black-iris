@@ -52,8 +52,9 @@ Never log a guess as High.
   `references/gates.md`.
 - **The step budget.** The last step asks for that report with unmet ids.
 - **A stall.** A stop with no ledger or log change gets one warning; a
-  second ends the loop. Progress, an `ABANDON:`, or one blocking question
-  clears it.
+  second ends the loop. Progress or an `ABANDON:` clears it. To ask a
+  blocking question, run `dabke.py stop` first, then ask; re-arm after the
+  answer, or the hook keeps stepping without it.
 - **The user.** An interrupt fires no Stop hook: when the user says stop or
   changes direction, run `dabke.py stop` first.
 

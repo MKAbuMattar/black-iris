@@ -50,9 +50,9 @@ Updating a near-duplicate beats adding one.
 
 ```bash
 cat "$M/MEMORY.md" 2>/dev/null
-find "$M" -name '*.md' -not -name MEMORY.md -printf '%f\n' | sort
+find "$M" -name '*.md' -not -name MEMORY.md -exec basename {} \; | sort
 for c in episodic semantic procedural; do printf '%-12s %s\n' "$c:" "$(grep -rl "class: $c" "$M"/*.md 2>/dev/null | wc -l)"; done
-for kw in <topic> <topic>; do printf '%-20s ' "$kw:"; grep -rli "$kw" "$M"/*.md | xargs -r -n1 basename | tr '\n' ' '; echo; done
+for kw in <topic> <topic>; do printf '%-20s ' "$kw:"; for f in $(grep -rli "$kw" "$M"/*.md); do printf '%s ' "${f##*/}"; done; echo; done
 ```
 
 ## Phase 1: harvest
@@ -109,7 +109,7 @@ Six passes; only the first creates entries.
 
 ```bash
 cd "$M"
-find . -maxdepth 1 -name '*.md' -not -name MEMORY.md -printf '%f\n' | sort > "$B/tmp/d"
+find . -maxdepth 1 -name '*.md' -not -name MEMORY.md -exec basename {} \; | sort > "$B/tmp/d"
 grep -oE '\]\([a-z0-9-]+\.md\)' MEMORY.md | tr -d '](' | sed 's/)//' | sort > "$B/tmp/i"
 echo "unindexed:"; comm -23 "$B/tmp/d" "$B/tmp/i"
 echo "orphans:";   comm -13 "$B/tmp/d" "$B/tmp/i"

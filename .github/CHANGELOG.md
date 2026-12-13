@@ -3,6 +3,27 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
+## Unreleased
+
+### Fixed
+
+- The skill-builder auto-suggest hook kept its history and debug log in
+  `~/.claude`; they now live in `~/.BLACK_IRIS_AGENTS/skill-builder/`.
+- Dabke: a blocking question used to stall the loop out or get stepped past.
+  Stop the loop, ask, and re-arm after the answer.
+- The Terraform validator failed a module after `terraform init` because it
+  counted `.terraform/` and the lock file; it skips them now.
+- The Bash and Python script validators passed at 80% while the docs said
+  90%; all six now pass at 90%. The JS and TS validators recommend the
+  symlink-safe entry guard and accept `process.exitCode`.
+- Memory's shell commands used GNU-only `find -printf` and `xargs -r`; they
+  run on macOS now.
+- Untyped Ideate and Council offer themselves in one line with their cost
+  instead of spawning agents unasked. Ideate's cost is 8 calls, not 10.
+- Routing: "stress-test an idea" reaches deep-discovery instead of Council,
+  "review my diff" reaches Review, and the router no longer tells a bare
+  `/black-iris` to read every reference up front.
+
 ## 1.19.0 - 2026-12-13
 
 ### Changed

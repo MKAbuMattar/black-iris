@@ -1,12 +1,11 @@
 # Domains: work no mode covers
 
-Open the one entry that matches; it names its own deeper files,
-templates, and scripts, relative to the skill root. On style, the repo's
+Open the one entry that matches; it names its own files, relative to the
+skill root. On style, the repo's
 convention wins, then the entry, then black-iris.
 
 A mode outranks an entry on its own ground: "review this" is Review,
-"brainstorm" is Ideate, "council this" is Council, "humanize" is Deslop,
-memory is Memory.
+"brainstorm" is Ideate.
 
 | The ask | Entry |
 |---|---|

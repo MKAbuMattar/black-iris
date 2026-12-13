@@ -51,8 +51,9 @@ mark_fail() { report+=("FAIL $1${2:+, $2}"); }
 mark_pass "module path exists"
 
 # 2. File count
-# tests/ holds *.tftest.hcl (references/terraform-module-developer/module-testing.md) and is not part of the 9-file shape.
-file_count="$(find "$MODULE" -maxdepth 2 -path "$MODULE/tests" -prune -o -type f -print | wc -l | tr -d ' ')"
+# tests/ and what `terraform init` writes (.terraform/, .terraform.lock.hcl) are
+# not part of the 9-file shape. tests/ holds *.tftest.hcl (references/terraform-module-developer/module-testing.md) and is not part of the 9-file shape.
+file_count="$(find "$MODULE" -maxdepth 2 \( -path "$MODULE/tests" -o -name '.terraform*' \) -prune -o -type f -print | wc -l | tr -d ' ')"
 if [[ "$file_count" -eq 9 ]]; then
   mark_pass "file count = 9"
 else
@@ -60,7 +61,7 @@ else
 fi
 
 # 3. Directory count
-dir_count="$(find "$MODULE" -maxdepth 2 -path "$MODULE/tests" -prune -o -type d -print | wc -l | tr -d ' ')"
+dir_count="$(find "$MODULE" -maxdepth 2 \( -path "$MODULE/tests" -o -name '.terraform*' \) -prune -o -type d -print | wc -l | tr -d ' ')"
 if [[ "$dir_count" -eq 2 ]]; then
   mark_pass "directory count = 2"
 else
