@@ -53,11 +53,12 @@ indexed at [docs/](docs/README.md).
   <img src=".github/assets/readme/section-use-en-light.svg" width="100%" alt="Use">
 </picture>
 
-Type `/black-iris` once and every mode loads in full. Shape, Build, and the
-Cut list stay on until you say "stop black-iris". To load one mode alone, name
-it: `/black-iris:deslop` in Claude Code, `/black-iris-deslop` in any agent that
-reads Agent Skills, or ask with its trigger words. `/black-iris:black-iris`
-loads everything.
+Type `/black-iris:black-iris` in Claude Code, or `/black-iris` in other
+agents, and the router turns every mode on; each mode reads its reference only
+when your ask needs it. Shape, Build, and the Cut list stay on until you say
+"stop black-iris". To run one mode directly: `/black-iris:deslop` in Claude
+Code, `/black-iris-deslop` in any agent that reads Agent Skills, or ask with
+its trigger words.
 
 | | Claude Code | Other agents | Or say | What it does |
 |---|---|---|---|---|

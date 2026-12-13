@@ -47,11 +47,12 @@ DeepSeek Harness, Copilot, Zed, Hermes, Pi, Antigravity y Cursor, esta en
   <img src="../../.github/assets/readme/section-use-es-light.svg" width="100%" alt="Uso">
 </picture>
 
-Escribe `/black-iris` una vez y todos los modos se cargan completos. Shape,
-Build y la Cut list quedan activos hasta que digas "stop black-iris". Para
-cargar un solo modo: `/black-iris:deslop` en Claude Code, `/black-iris-deslop`
-en cualquier agente que lea Agent Skills, o pidelo con sus palabras
-disparadoras. `/black-iris:black-iris` lo carga todo.
+Escribe `/black-iris:black-iris` en Claude Code, o `/black-iris` en otros
+agentes, y el enrutador activa todos los modos; cada modo lee su referencia
+solo cuando tu peticion la necesita. Shape, Build y la Cut list quedan activos
+hasta que digas "stop black-iris". Para ejecutar un solo modo:
+`/black-iris:deslop` en Claude Code, `/black-iris-deslop` en cualquier agente
+que lea Agent Skills, o pidelo con sus palabras disparadoras.
 
 | | Claude Code | Otros agentes | O di | Que hace |
 |---|---|---|---|---|

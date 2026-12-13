@@ -46,10 +46,11 @@ npx skills add MKAbuMattar/black-iris -g
   <img src="../../.github/assets/readme/section-use-ar-light.svg" width="100%" alt="الاستخدام">
 </picture>
 
-اكتب `/black-iris` مرة واحدة فتُحمَّل كل الأنماط كاملة. تبقى Shape وBuild
-وقائمة Cut فعّالة حتى تقول "stop black-iris". لتحميل نمط واحد فقط:
-`/black-iris:deslop` في Claude Code، أو `/black-iris-deslop` في أي وكيل يقرأ
-Agent Skills، أو اطلبه بكلماته المحفّزة. `/black-iris:black-iris` يحمّل الكل.
+اكتب `/black-iris:black-iris` في Claude Code، أو `/black-iris` في الوكلاء
+الآخرين، فيُفعِّل الموجِّه كل الأنماط؛ ويقرأ كل نمط مرجعه فقط حين يحتاجه طلبك.
+تبقى Shape وBuild وقائمة Cut فعّالة حتى تقول "stop black-iris". لتشغيل نمط
+واحد مباشرة: `/black-iris:deslop` في Claude Code، أو `/black-iris-deslop` في
+أي وكيل يقرأ Agent Skills، أو اطلبه بكلماته المحفّزة.
 
 | | Claude Code | وكلاء آخرون | أو قل | ماذا يفعل |
 |---|---|---|---|---|

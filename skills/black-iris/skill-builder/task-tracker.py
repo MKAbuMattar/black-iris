@@ -29,8 +29,8 @@ Tuning via environment variables (optional):
   TASK_TRACKER_REPEATS    Threshold count (default: 3).
   TASK_TRACKER_THRESHOLD  Overlap-coefficient threshold (default: 0.3, range 0-1).
   TASK_TRACKER_WINDOW     Days of history to consider (default: 30).
-  TASK_TRACKER_HISTORY    History file path (default: ~/.claude/skill-builder-history.jsonl).
-  TASK_TRACKER_DEBUG      Set to "1" to log to ~/.claude/skill-builder-debug.log.
+  TASK_TRACKER_HISTORY    History file path (default: ~/.BLACK_IRIS_AGENTS/skill-builder/history.jsonl).
+  TASK_TRACKER_DEBUG      Set to "1" to log to ~/.BLACK_IRIS_AGENTS/skill-builder/debug.log.
 
 Stdlib-only, no install step.
 """
@@ -43,7 +43,9 @@ import sys
 import time
 from pathlib import Path
 
-DEFAULT_HISTORY = Path.home() / ".claude" / "skill-builder-history.jsonl"
+# The black-iris store, never ~/.claude: per-user state belongs to the skill.
+STORE = Path.home() / ".BLACK_IRIS_AGENTS" / "skill-builder"
+DEFAULT_HISTORY = STORE / "history.jsonl"
 DEFAULT_REPEATS = 3
 DEFAULT_THRESHOLD = 0.3
 DEFAULT_WINDOW_DAYS = 30
@@ -87,9 +89,9 @@ def env_int(name: str, default: int) -> int:
 
 
 def debug(msg: str) -> None:
-    """Append `msg` to ~/.claude/skill-builder-debug.log when TASK_TRACKER_DEBUG=1."""
+    """Append `msg` to ~/.BLACK_IRIS_AGENTS/skill-builder/debug.log when TASK_TRACKER_DEBUG=1."""
     if os.environ.get("TASK_TRACKER_DEBUG") == "1":
-        log = Path.home() / ".claude" / "skill-builder-debug.log"
+        log = STORE / "debug.log"
         log.parent.mkdir(parents=True, exist_ok=True)
         with log.open("a", encoding="utf-8") as f:
             f.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}\n")

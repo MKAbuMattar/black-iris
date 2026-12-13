@@ -136,7 +136,7 @@ const checks = [
       /async\s+function\s+main\s*\(/.test(src) &&
       /import\.meta\.url/.test(src) &&
       /fileURLToPath/.test(src),
-    fix: "define `async function main()` and guard with `process.argv[1] === fileURLToPath(import.meta.url)`",
+    fix: "define `async function main()` and guard with `realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)`",
   },
   {
     name: "handles SIGINT",

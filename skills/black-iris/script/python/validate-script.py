@@ -394,8 +394,8 @@ def main() -> int:
         results, score = validate_script(args.script, args.verbose)
         print_results(results, score, args.verbose)
 
-        # Return 0 if score is 80% or higher
-        return 0 if score >= 80 else 1
+        # Return 0 if score is 90% or higher
+        return 0 if score >= 90 else 1
 
     except FileNotFoundError as e:
         print(f"{Colors.RED}FAIL Error: {e}{Colors.RESET}")

@@ -1,3 +1,3 @@
-225810
+225805
 Bytes of .md under skills/ and commands/ that a model may read. The lints
 fail above it. Lower it to the new total when you cut; never raise it.
