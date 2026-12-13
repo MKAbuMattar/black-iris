@@ -1,9 +1,8 @@
 # Domains: work no mode covers
 
-Open the one entry that matches the ask. Each has a `## When` section, then
-the work; it names its deeper files under `references/<entry>/`, templates
-under `assets/<entry>/`, and scripts under `<entry>/`, relative to the skill
-root. On style, the repo's convention wins, then the entry, then black-iris.
+Open the one entry that matches; it names its own deeper files,
+templates, and scripts, relative to the skill root. On style, the repo's
+convention wins, then the entry, then black-iris.
 
 A mode outranks an entry on its own ground: "review this" is Review,
 "brainstorm" is Ideate, "council this" is Council, "humanize" is Deslop,

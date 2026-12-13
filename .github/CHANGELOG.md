@@ -3,6 +3,14 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
+## Unreleased
+
+### Fixed
+
+- A script, pipeline, Terraform, or other domain ask now loads its domain
+  entry. The Build row told the model to read nothing for code, so a script
+  request stopped there and never reached `references/script.md`.
+
 ## 1.18.0 - 2026-12-13
 
 ### Added
