@@ -189,7 +189,7 @@ A mode's reference holds its work. These lines decide whether it fires, and
 hold before the file is open.
 
 - **Cost.** Ideate is about 8 Agent calls, Council about 11, Factory 5 to 17,
-  Jerash 595 at 100 entrants, 91 with `--quick` (16). Typed, each runs.
+  Jerash 595 calls at 100 entrants, 91 at `--quick`. Typed, each runs.
   Untyped, after a direct answer, offer in one line with its cost: Ideate for
   an open architecture, public API, or schema question; Council for "should I
   X or Y"; Jerash for "try again". Run it on a yes. Factory runs only typed,

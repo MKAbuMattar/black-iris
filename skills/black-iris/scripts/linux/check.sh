@@ -10,9 +10,8 @@ num()  { tr -d '[:space:]'; }   # BSD wc pads its output.
 
 # Every byte ASCII (Cut list 1 and 9), in the skill and in the hooks. In the C
 # locale a byte over 0x7F is neither printable nor space, on GNU and BSD grep.
-inc="--include=*.md --include=*.py --include=*.sh --include=*.ps1 --include=*.json"
 LC_ALL=C grep -rnI '[^[:print:][:space:]]' .. ../../hooks && hit "non-ASCII byte present (Cut list 1 and 9)"
-grep -rnE $inc '^Co-[Aa]uthored-[Bb]y:' . ../../hooks && hit "AI trailer present (Cut list 10)"
+grep -rnIE '^Co-[Aa]uthored-[Bb]y:' .. ../../hooks && hit "AI trailer present (Cut list 10)"
 
 # Counts this skill asserts about itself.
 want "shape rules"     10 "$(awk '/^## Shape/,/^## Build/'         SKILL.md | grep -cE '^[0-9]+\. \*\*' | num)"

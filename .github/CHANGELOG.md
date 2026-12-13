@@ -3,6 +3,17 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
+## Unreleased
+
+### Fixed
+
+- Dabke's stall message still told the model to ask its blocking question
+  inside the loop; it now says to stop the loop first, matching the docs.
+- `dabke.py start ... --max=5` was ignored and ran 40 steps; it is read now.
+- The bash lint missed an AI trailer outside the main skill folder, and the
+  Python lint judged a file binary from its first 8 KB only. All three lints
+  agree now.
+
 ## 1.19.2 - 2026-12-13
 
 ### Fixed

@@ -104,8 +104,8 @@ def hook_stop(p):
                    "observable outcome per gate with CHECK: and EXPECT:. The loop ends when every gate "
                    "is met or abandoned.")
     stall = ("Nothing changed in the ledger or the log since the last step. One more stop without a "
-             "change ends the loop, so either make progress, add ABANDON: <id> <reason>, or ask the "
-             "user the one blocking question.\n") if st["stalls"] else ""
+             "change ends the loop, so make progress or add ABANDON: <id> <reason>. To ask the user a "
+             "blocking question, run dabke.py stop first, then ask; re-arm after the answer.\n") if st["stalls"] else ""
     return say(head + stall + f"Unmet gates: {' '.join(unmet(ledger))}. Ledger: {ledger}. Log: {log}.\n"
                "Take the next unmet gate. Rate confidence before acting, per references/dabke.md. High "
                "needs all four: you read the failure itself, you read the current file you will change, "
@@ -123,7 +123,7 @@ def main(argv=None):
         if cmd == "hook":
             return hook_stop(siq.read_payload()) if a[1:2] == ["stop"] else 0
         if cmd == "start":
-            rest = a[1:]
+            rest = [p for w in a[1:] for p in (w.split("=", 1) if w.startswith("--max=") else [w])]
             n = MAX
             if "--max" in rest:
                 i = rest.index("--max")

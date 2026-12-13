@@ -41,9 +41,9 @@ def section(text, start, end):
 
 
 # Every byte ASCII (Cut list 1 and 9) in every text file under skills/ and hooks/, not only the skill's own; binaries
-# (a NUL byte in the first 8 KB, as grep -I decides) are skipped.
+# (any NUL byte, as grep -I decides) are skipped.
 text_files = sorted(p for base in (SKILL.parent, ROOT / "hooks") for p in base.rglob("*")
-                    if p.is_file() and b"\0" not in p.read_bytes()[:8192])
+                    if p.is_file() and b"\0" not in p.read_bytes())
 for f in text_files:
     for i, line in enumerate(f.read_bytes().splitlines(), 1):
         if not line.isascii():

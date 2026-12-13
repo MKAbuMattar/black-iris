@@ -30,6 +30,7 @@ assert stop() == (0, "")
 # --max N comes out by position, so a brief word equal to N keeps its place
 assert "armed, 9 steps" in run("start", "fix", "9", "import", "bugs", "--max", "9").stdout
 assert json.loads((store / "dabke-arm").read_text())["brief"] == "fix 9 import bugs"
+assert "armed, 7 steps" in run("start", "x", "--max=7").stdout
 assert "armed, 9 steps" in run("start", "fix the import bug", "--max", "9").stdout
 rc, err = stop()
 assert rc == 2 and "No gate ledger yet" in err and "step 1 of 9" in err and "fix the import bug" in err, err
