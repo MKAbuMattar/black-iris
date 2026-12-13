@@ -241,7 +241,7 @@ def main() -> int:
         print(Colors.error(f"Unexpected error: {e}"))
         if args.verbose:
             raise
-        return 4
+        return 1
 
 
 if __name__ == '__main__':

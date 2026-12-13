@@ -2,82 +2,70 @@
 
 ## When
 
-Set up cross-language pre-commit hooks for any git repository: auto-formatting, linting, type-checking, secret scanning, large-file detection, and Conventional Commit message checks. Detects which languages the repo uses (Node.js / TypeScript, Python, PHP, Java, Go, Rust, Ruby, Shell, generic) and wires the right hooks via the universal pre-commit framework, with an optional Husky + lint-staged + Prettier track for pure-Node repos. Use whenever the user wants to add pre-commit hooks, set up husky, install pre-commit, configure lint-staged, run formatting/linting/typecheck/tests on commit, scan for secrets at commit time, enforce conventional commits, or hits you with phrases like 'set up pre-commit', 'add husky', 'wire up commit hooks', 'block secrets at commit', 'make my repo lint on commit', or 'configure git hooks'. Not for CI pipeline checks or Terraform module scaffolding.
+Commit-time hooks for any git repo: format, lint, cheap type checks, secret and large-file
+blocking, Conventional Commit messages. Default is the `pre-commit` framework; Husky +
+lint-staged + Prettier only for a pure-Node repo whose user asked for Husky by name. Not for
+CI pipeline checks (gitops-pipeline-developer).
 
-Wire commit-time checks into a git repo so a fresh `git commit` auto-formats and lints the
-staged files, runs type checks where they are cheap, blocks secrets and large files,
-validates the message format when the repo wants that, and fails with a readable error.
-Target under ~10 seconds for a typical change; anything slower moves to pre-push or CI.
+Goal: a fresh `git commit` formats and lints the staged files and fails with a readable error,
+in under about 10 seconds for a typical change; anything slower moves to `pre-push` or CI.
+Leave a working config the user likes alone unless asked, and show the diff before replacing
+one.
 
-Default to the universal `pre-commit` framework. Use Husky + lint-staged only for a
-pure-Node repo where the user asked for Husky by name. Leave a working config the user is
-happy with alone unless asked, and show the diff before replacing an existing one.
+## The work
 
-## Workflow
+Run `bash pre-commit-setup/detect-languages.sh` (prints tags like `node python shell`) and
+configure only what it finds. Start from
+`assets/pre-commit-setup/templates/pre-commit-config-multi-language.yaml`, which holds a
+pinned block per language plus the universal hygiene and secret hooks, and strip it to the
+repo; `pre-commit-config-minimal.yaml` is universal-only, for docs, infra, or unknown repos.
+Install with `pre-commit install`, adding `--hook-type commit-msg` or `--hook-type pre-push`
+for hooks on those stages.
 
-1. **Confirm a git repo** (`git rev-parse --is-inside-work-tree`); if not, ask whether to
-   `git init`.
-2. **Detect languages** with `bash pre-commit-setup/detect-languages.sh` (prints tags such as
-   `node python shell`). Configure only what it finds.
-3. **Pick the framework.** `pre-commit` by default and always for polyglot repos: load
-   `references/pre-commit-setup/pre-commit-framework.md`. Pure Node plus an explicit Husky ask: load
-   `references/pre-commit-setup/husky-track.md`.
-4. **Pick hooks.** Per language, formatter + linter + type checker from
-   `references/pre-commit-setup/language-hooks.md`. Language-agnostic hygiene and one secret scanner from
-   `references/pre-commit-setup/universal-hooks.md`. A commit-msg hook from `references/pre-commit-setup/commit-msg.md`
-   only when the repo already uses Conventional Commits (`git log --oneline -20`), uses a
-   release tool that needs them, or the user asked.
-5. **Install**: `pre-commit install` plus `pre-commit install --hook-type commit-msg` if a
-   commit-msg hook was added (`npx husky init` on the Husky track).
-6. **Done check**: `pre-commit run --all-files` passes on the second run (the first run
-   reformats existing files; warn the user before it). If it still fails after three
-   rounds of fixes, stop and show the user the failing hooks rather than loosening them.
-7. **Commit** the config with a Conventional message if the repo uses them, then tell the
-   user what is now blocked and that `git commit --no-verify` is the emergency bypass.
+Add a commit-msg hook only when `git log --oneline -20` already shows Conventional Commits, a
+release tool (semantic-release, changesets, release-please) needs them, or the user asked;
+enforcing a format a team does not use blocks their work. Pick by repo: `commitlint` for Node
+(via Husky `.husky/commit-msg`: `npx --no-install commitlint --edit "$1"`), `commitizen` for
+polyglot or non-Node, `conform` (a Go binary) when neither Node nor Python is wanted, or a
+`local` regex hook for zero dependencies, which loses body and footer rules.
 
-## Available resources
+**Done:** `pre-commit run --all-files` passes on its second run. The first run reformats
+existing files, so warn the user before it. After three rounds of fixes that still fail, stop
+and show the failing hooks rather than loosening them. Then commit the config and tell the
+user what is now blocked, and that `git commit --no-verify` (or `SKIP=<id>` for one hook) is
+the emergency bypass.
 
-- `references/pre-commit-setup/pre-commit-framework.md`: install, `.pre-commit-config.yaml` syntax, stages,
-  maintenance commands, common errors.
-- `references/pre-commit-setup/husky-track.md`: Node-only Husky + lint-staged + Prettier, plus the opt-in
-  variant that runs typecheck and tests on every commit.
-- `references/pre-commit-setup/language-hooks.md`: formatter / linter / type-checker blocks for Node,
-  Python, PHP, Java, Go, Rust, Ruby, Shell, Terraform.
-- `references/pre-commit-setup/universal-hooks.md`: whitespace, EOF, large files, merge markers,
-  JSON/YAML/TOML validation, secret scanners.
-- `references/pre-commit-setup/commit-msg.md`: Conventional Commits via `commitlint`, `commitizen`,
-  `conform`, or a regex hook.
-- `assets/pre-commit-setup/templates/pre-commit-config-multi-language.yaml`: every language; strip to what
-  the repo uses.
-- `assets/pre-commit-setup/templates/pre-commit-config-minimal.yaml`: universal hooks only, for docs,
-  infra, or unknown-language repos.
-- `assets/pre-commit-setup/templates/husky-pre-commit`, `assets/pre-commit-setup/templates/lintstagedrc.json`,
-  `assets/pre-commit-setup/templates/prettierrc.json`: Husky track files.
-- `assets/pre-commit-setup/examples/full-example.md`: worked setup on a polyglot repo.
-- `pre-commit-setup/detect-languages.sh`: language detection, run before picking hooks.
+## Husky track
+
+Files: `assets/pre-commit-setup/templates/husky-pre-commit`, `lintstagedrc.json`, and
+`prettierrc.json` (only if no Prettier config exists, including a `prettier` key in
+`package.json`). Use the package manager the lockfile names. `npx husky init` writes
+`.husky/pre-commit` and the `prepare` script. Husky v9 needs no shebang and removed
+`husky add`: create hook files directly. Typecheck and tests on every commit only when the
+user asks; they blow the time budget. Switch to `pre-commit` when the repo gains a non-JS
+language or CI runs without Node.
 
 ## Gotchas
 
-- **Husky fights polyglot repos.** lint-staged shells out to JS tooling and has no
+- **Husky fights polyglot repos.** lint-staged shares the project's `node_modules` and has no
   isolation for `mypy`, `phpstan`, `golangci-lint`; `pre-commit` gives each hook its own
   environment.
-- **`pre-commit` is a Python tool that runs hooks for any language.** It installs via
-  `pipx`, `brew`, or `pip`. Don't force it on a Node repo whose user asked for Husky.
-- **Pin `rev:` to a tag**, never `main` or `HEAD`; floating refs break when upstream
-  changes. `pre-commit autoupdate` bumps them, and can pull a breaking major, so rerun
-  `--all-files` after it.
-- **Type checkers are project-scoped.** `tsc`, `mypy`, PHPStan need the whole project, so
-  per-file runs miss cross-file errors. Run them as a whole-project hook, usually on
-  `pre-push`.
-- **Full test suites don't belong in pre-commit.** They blow the time budget; put them in
-  pre-push or CI unless the user opts into the heavyweight Husky variant.
-- **`gitleaks` and `detect-secrets` are not interchangeable; pick one.** `detect-secrets`
-  needs a `.secrets.baseline` and flags only new findings; `gitleaks` flags any match.
-- **`core.hooksPath` set by an old Husky or org config** makes `pre-commit install`
-  refuse. Unset it deliberately; don't work around it.
-- **Fix failing hooks, don't bypass them.** `--no-verify` is for an emergency the user
-  chooses, not for getting this setup to pass.
-- **Custom hooks must run on Windows, macOS, and Linux.** Prefer a framework hook; if you
-  write one, use POSIX shell or document the OS it needs.
-- **The committed config is the source of truth.** Don't put hooks in local-only git
-  config where the team can't review them.
+- **Pin `rev:` to a tag**, not `main` or `HEAD`, or upstream changes break the hook.
+  `pre-commit autoupdate` can pull a breaking major, so rerun `--all-files` after it.
+- **Type checkers are project-scoped.** `tsc`, `mypy`, PHPStan miss cross-file errors when run
+  per file; run them as a `pass_filenames: false` hook, usually on `pre-push`.
+- **Pick one secret scanner.** `gitleaks` flags any match (allow one with a
+  `# gitleaks:allow` comment); `detect-secrets` needs a `.secrets.baseline` and flags only new
+  findings, which suits a repo already holding test fixtures.
+- **`check-yaml` needs `--unsafe`** for CI and Kubernetes files with custom tags; it still
+  catches syntax errors. `detect-aws-credentials` needs `--allow-missing-credentials` or it
+  errors on machines with no AWS config.
+- **Raise `check-added-large-files`** (`--maxkb=2000`) for repos with fixtures rather than
+  disabling it; large binaries belong in Git LFS.
+- **`core.hooksPath`** set by an old Husky or org config makes `pre-commit install` refuse.
+  Unset it deliberately (`git config --unset-all core.hooksPath`).
+- **"files were modified by this hook"** is a formatter doing its job: re-stage and commit.
+- **CI without a cache** for `~/.cache/pre-commit/` re-clones every hook each build.
+- **Custom hooks run on Windows, macOS, and Linux**, so prefer a framework hook; a `local`
+  one uses POSIX shell or names the OS and binary it needs.
+- **Hooks live in the committed config**, not local git config the team cannot review.

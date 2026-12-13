@@ -73,6 +73,41 @@ foreach ($d in Get-ChildItem -Path (Split-Path $skill -Parent) -Directory -Filte
 }
 foreach ($f in $named) { if ($f -notin @('evals.md','domains.md') -and $f -notin $pointed) { Hit "references/$f is routed but has no skills/black-iris-<mode>/ command" } }
 
+# Each skills\black-iris-<x>\ has its Claude Code and Gemini copies, and no
+# copy outlives its folder.
+$cmd = Join-Path $root 'commands'
+$kinds = Get-ChildItem -Path (Split-Path $skill -Parent) -Directory -Filter 'black-iris-*' | ForEach-Object { $_.Name.Substring(11) }
+foreach ($k in $kinds) {
+  foreach ($c in @("$k.md", "black-iris-$k.toml")) {
+    if (-not (Test-Path (Join-Path $cmd $c))) { Hit "skills/black-iris-$k/ has no commands/$c" }
+  }
+}
+foreach ($c in Get-ChildItem $cmd -File) {
+  $k = [IO.Path]::GetFileNameWithoutExtension($c.Name) -replace '^black-iris-', ''
+  if ($k -ne 'black-iris' -and $k -notin $kinds) { Hit "commands/$($c.Name) has no skills/black-iris-$k/" }
+}
+
+# Policy, from the unhobbling guidance: what a model reads states each rule
+# once at normal volume, carries no verification ritual, and only shrinks.
+# Code, `inline code`, "quoted text", and > quotes are exempt.
+$boost = '\b(MUST|NEVER|ALWAYS|CRITICAL|IMPORTANT|MANDATORY)\b'
+$ritual = '(?i)double[- ]check|think step by step|re-?read \w+( \w+)? before|take a deep breath'
+$docs = @(Get-ChildItem (Split-Path $skill -Parent) -Recurse -Filter *.md) + @(Get-ChildItem $cmd -Filter *.md)
+$total = 0
+foreach ($f in $docs) {
+  $total += $f.Length
+  $fence = $false; $i = 0
+  foreach ($line in [IO.File]::ReadAllLines($f.FullName)) {
+    $i++
+    if ($line.TrimStart().StartsWith('```')) { $fence = -not $fence; continue }
+    if ($fence -or $line.TrimStart().StartsWith('>')) { continue }
+    $prose = $line -replace '`[^`]*`|"[^"]*"', ''
+    if ($prose -cmatch $boost -or $prose -match $ritual) { Hit "$($f.FullName):$i booster or ritual (state the rule plainly, once)" }
+  }
+}
+$budget = [int]((Get-Content (Join-Path $skill 'scripts\budget') -TotalCount 1).Trim())
+if ($total -gt $budget) { Hit "model-facing markdown is $total bytes, over the $budget budget in scripts/budget" }
+
 $hooks = Join-Path $root 'hooks\hooks.json'
 if (Test-Path $hooks) { try { Get-Content $hooks -Raw | ConvertFrom-Json | Out-Null } catch { Hit "hooks.json is not valid JSON: $_" } }
 

@@ -146,15 +146,6 @@ variable "storage_bucket_cors_rule" {
 }
 ```
 
-## What this example demonstrates
-
-- **Multiple dynamic blocks** in one resource: lifecycle_rule, logging, cors_rule.
-- **Nested optional dynamic blocks**: expiration and noncurrent_version_expiration inside lifecycle_rule.
-- **Single-instance optional block** pattern (logging): wrap the value in `[var.x]` when present.
-- **List-of-records optional blocks** (lifecycle_rule, cors_rule): use `can(length(...)) ? var.x : []`.
-- **`lookup` for optional fields, direct reference for required fields.**
-- **Comprehensive heredoc descriptions** that document every nested field.
-
 ## Wrapper handling
 
 The wrapper's `defaults` and `items` are typed objects. Every root-module dynamic-block variable mirrors verbatim into the wrapper's typed object as an `optional(<root-type>)` field, the inner shape is **identical**, just wrapped in one outer `optional(...)`:

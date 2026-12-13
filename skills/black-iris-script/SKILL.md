@@ -9,17 +9,12 @@ metadata: {author: MKAbuMattar, part-of: black-iris}
 
 # black-iris: script
 
-One domain entry of black-iris, without loading the modes.
-
 1. Read `../black-iris/references/script.md` and follow it for this request.
-2. Apply the Cut list and the Pre-send check from `../black-iris/SKILL.md` to
-   everything you write, including commits and comments.
-3. Read nothing else from black-iris unless that entry points at it.
+2. Apply the Cut list and Pre-send check from `../black-iris/SKILL.md` to
+   everything you write. Read nothing else from black-iris unless that
+   reference points at it.
 
-Paths are relative to this skill's folder. If `../black-iris/` is missing,
-this folder was installed alone: say so in one line and point the user at
-the whole set, which `npx skills add MKAbuMattar/black-iris` or the plugin
-installs together.
+If `../black-iris/` is missing, this folder was installed alone: say so in
+one line; `npx skills add MKAbuMattar/black-iris` installs the whole set.
 
-Text after the command is the task and its flags. With no task in the input
-or the conversation, ask for it in one line.
+Text after the command is the task. With no task, ask for it in one line.

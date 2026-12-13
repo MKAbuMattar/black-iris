@@ -2,139 +2,153 @@
 
 ## When
 
-Build, scaffold, or fix an Agent Skill (a folder with a SKILL.md, per agentskills.io). Use this skill whenever the user asks to create, write, author, or publish a skill: "build a skill for X", "make me a skill that does X", "turn this workflow into a skill", "write a SKILL.md", "scaffold a new skill", "why doesn't my skill trigger", "my SKILL.md is too long", "publish this on agentskills.io". Also use when the same kind of task has come up three times and is worth packaging. Covers the name and description, progressive disclosure into references/, bundled scripts and templates, validation, and trigger/output evals. Not for scrubbing org names or internal details out of a skill before publishing (use generic-by-design), and not for running or editing an existing skill's domain task.
+Build, scaffold, fix, or publish an Agent Skill: a folder with a `SKILL.md`, per
+https://agentskills.io/specification. Also when the same kind of task has come up three
+times and is worth packaging. A single prompt for a named AI tool, with no folder, is the
+Prompt mode. Scrubbing org names before publishing is generic-by-design. Running an existing
+skill's own task is that skill's job.
 
-Needs: Requires bash 4.0+ and `python3` (used by the validator for line/token counts). Generated skills target the open Agent Skills format (https://agentskills.io/specification).
+Needs bash 4+ and `python3` for the validator.
 
-Create Agent Skills that follow the [agentskills.io spec](https://agentskills.io/specification).
-A good skill changes what the agent does: it carries knowledge the model lacks and pushes it
-off its defaults. Everything else is tokens paid on every activation.
+A good skill carries what the model lacks and pushes it off its defaults. Every other line is
+tokens paid on each activation.
 
-## When to use
+## Self-monitor
 
-- The user asks to create, scaffold, refactor, or publish a skill.
-- A task chain ends in "and put it in a skill so I can reuse it".
-- The auto-suggest hook (`skill-builder/task-tracker.py`) emits a reminder that a similar task has
-  come up 3+ times.
-- Self-monitor mode, below, spots the same pattern inside one conversation.
+The hook (`skill-builder/task-tracker.py`) fires only in sessions started after install,
+because Claude Code reads `settings.json` once per session. So while this entry is loaded,
+track recurrence yourself. "Same kind" means the same artifact and workflow shape: three
+unrelated bug fixes are not a pattern; "write/add/make a script" for one job is. On the third,
+finish the task, then offer to run `bash skill-builder/new-skill.sh <name> "<description>"`.
+Create nothing without a yes; the user may not want the skill. If declined, drop it until a
+new pattern appears.
 
-## Self-monitor mode
-
-The hook only fires in sessions started after it was installed, because Claude Code reads
-`settings.json` once per session. So while this skill is loaded, track recurrence yourself.
-
-"Same kind of task" means the same artifact (script, Makefile, doc, migration) and the same
-workflow shape. Three unrelated bug fixes are not a pattern; "write a script", "add a
-script", "make a script" for the same job is. On the third such request, finish the task
-first, then offer at the end of the reply:
-
-> "This is the third time you've asked for [pattern]. Want me to package it as a skill? I'd
-> run `bash skill-builder/new-skill.sh <name> "<description>"` and fill in the
-> references from what we've used. Yes/no?"
-
-Never create the skill without a yes. If declined, drop it unless a clearly new pattern
-appears.
-
-## Structure
+## Layout of the user's skill
 
 ```
 <skill-name>/
-+-- SKILL.md          # frontmatter + slim body (target 200 lines / 5K tokens)
-+-- LICENSE           # MIT to match this repo
-+-- references/       # detail loaded on demand, each with a load trigger
++-- SKILL.md          # frontmatter + body, under 500 lines and ~5K tokens
++-- LICENSE
++-- references/       # detail loaded on demand, one level deep
 +-- assets/templates/ # copy-edit starting points
 +-- assets/examples/  # worked examples
 +-- scripts/          # validators, scaffolders, processors
 ```
 
-A skill is a folder, not a file. The highest-leverage parts are often scripts: code the agent
-runs instead of re-deriving, and checks that tell it when the output is right. Field rules
-and naming: `references/skill-builder/spec.md`.
+Paths in the body are relative to the skill root. The highest-leverage parts are often
+scripts: code the agent runs instead of re-deriving, and checks that say when output is right.
 
-## Workflow
+Frontmatter: `name` is 1-64 chars of lowercase letters, digits, and single hyphens, no
+leading or trailing hyphen, equal to the folder name. `description` is 1-1024 chars.
+Optional: `license`, `compatibility` (1-500 chars, runtime needs; most skills omit it),
+`metadata` (free-form map; namespace the keys), `allowed-tools` (experimental, client
+support varies).
 
-1. **Ground it in real material.** A completed task, its corrections, runbooks, incident
-   notes, review comments. A skill generated from "best practices for X" restates what the
-   model already knows. `references/skill-builder/best-practices.md` has the full rationale.
-2. **Name it.** Kebab-case, 64 chars max, equal to the folder name.
-3. **Write the description as a trigger.** It is the only text the agent sees when deciding
-   to load the skill. List the casual phrasings users type, and add a short "Not for ..."
-   where a sibling skill could falsely trigger. 1024 chars max. Load
-   `references/skill-builder/description-optimization.md` to tune it.
-4. **Scaffold.** `bash skill-builder/new-skill.sh <skill-name> "<description>"` writes the tree,
-   a starter `SKILL.md`, and the `LICENSE`. Or copy `assets/skill-builder/templates/SKILL.template.md`
-   (minimal) or `assets/skill-builder/templates/SKILL-full.template.md` (all sections).
-5. **Write the body.** State the goal, why it matters, and what done looks like; let the
-   model choose the steps. Number steps only where order is load-bearing. Spend the words on
-   a Gotchas section. Use `assets/skill-builder/templates/reference.template.md` for reference files, and
-   tell the agent when to load each one.
-6. **Bundle resources.** Templates in `assets/templates/`, examples in `assets/examples/`,
-   executables in `scripts/`. Python uses [PEP 723](https://peps.python.org/pep-0723/)
-   inline deps so `uv run` needs no install. Load `references/skill-builder/scripts-guide.md` when
-   writing a script.
-7. **Validate.** `bash skill-builder/validate-skill.sh <skill-dir>` checks frontmatter, name,
-   description length and phrasing, body size, license, and that every referenced file
-   exists and every `references/*.md` is mentioned. Done at 100%.
-8. **Eval before publishing.** 8-10 should-trigger and 8-10 near-miss should-not-trigger
-   prompts (`references/skill-builder/description-optimization.md`); output quality with and without the
-   skill (`references/skill-builder/eval.md`). Running each case in a fresh subagent keeps runs
-   independent; do it when the harness offers subagents, not as a fixed rule.
-9. **(Optional) Install the auto-suggest hook.** `bash skill-builder/install-hook.sh` wires
-   `skill-builder/task-tracker.py` into `~/.claude/settings.json` as a `UserPromptSubmit` hook.
-   Load `references/skill-builder/hooks.md` to tune or troubleshoot it.
+## Build it
 
-## What to write, and what to leave out
+Done means the validator scores 100% and the evals below pass. Name and description come
+first because the scaffolder takes both.
 
-- **Write gotchas.** Concrete corrections to mistakes the agent makes without being told.
-  This is the highest-signal section; when you correct the agent, add the correction here.
-- **Cut the obvious.** For each line ask "would the agent get this wrong without it?" Cut
-  definitions, generic advice ("handle errors appropriately"), and anything a capable model
-  does by default.
-- **Explain, don't shout.** State each rule once, at normal volume, with its reason. ALL-CAPS
-  MUST/NEVER/CRITICAL and "be extra careful" make the model over-apply a rule. A real hard
-  boundary stays, phrased plainly with the why.
-- **No verification rituals.** Skip "double-check your work" and per-step self-review: the
-  model checks its own work, and the ritual costs tokens. Give one final check against
-  concrete criteria, ideally a script, with a retry limit.
-- **No scripted reasoning.** No "think step by step" or `<thinking>` scaffolds; built-in
-  thinking covers it.
-- **No mandated subagents.** Do not prescribe fixed specialist roles. Say when delegating
-  helps (parallel independent work, a fresh context) and let the agent decide.
-- **Defaults, not menus.** One recommended tool with an escape hatch beats a list of five.
+1. **Ground it in real material**: a completed task and the corrections made during it,
+   runbooks, review comments, incident notes, patches. A skill written from "best practices
+   for X" restates what the model knows.
+2. **Write the description as a trigger.** It is the only text the agent sees when choosing
+   to load the skill. Load `references/skill-builder/description-optimization.md` to tune it.
+3. **Scaffold**: `bash skill-builder/new-skill.sh <skill-name> "<description>"`, or copy
+   `assets/skill-builder/templates/SKILL.template.md` (minimal) or
+   `assets/skill-builder/templates/SKILL-full.template.md` (all sections). Reference files
+   start from `assets/skill-builder/templates/reference.template.md`.
+4. **Write the body** by the rules below. Bundle long templates in `assets/`, executables in
+   `scripts/` (script rules below).
+5. **Validate**: `bash skill-builder/validate-skill.sh <skill-dir>` checks frontmatter, name,
+   description, body size, license, that referenced files exist, and that every
+   `references/*.md` is mentioned. The official `skills-ref validate <dir>` checks the spec
+   alone.
+6. **Eval** triggering (description-optimization) and output quality (below).
+7. **Optional hook**: `bash skill-builder/install-hook.sh` wires the tracker into
+   `~/.claude/settings.json`. Load `references/skill-builder/hooks.md` to tune or debug it.
 
-## Available resources
+`assets/skill-builder/examples/roll-dice/` is the smallest useful skill.
 
-- `assets/skill-builder/templates/SKILL.template.md`: minimal starting point.
-- `assets/skill-builder/templates/SKILL-full.template.md`: every recommended section.
-- `assets/skill-builder/templates/reference.template.md`: shape for `references/<topic>.md`.
-- `assets/skill-builder/examples/roll-dice/`: the smallest useful skill.
-- `skill-builder/new-skill.sh`: scaffolder for the folder tree, `SKILL.md`, and `LICENSE`.
-- `skill-builder/validate-skill.sh`: spec-compliance checker.
-- `skill-builder/task-tracker.py`: `UserPromptSubmit` hook that spots repeated tasks.
-- `skill-builder/install-hook.sh`: idempotent installer for that hook (`--project` for local).
-- `references/skill-builder/spec.md`: load when unsure of a frontmatter field, naming rule, or layout.
-- `references/skill-builder/best-practices.md`: load when designing a skill from scratch or when one
-  produces generic output.
-- `references/skill-builder/description-optimization.md`: load when a skill triggers too rarely or too
-  often, or before publishing.
-- `references/skill-builder/eval.md`: load when measuring output quality (test cases, assertions, A/B).
-- `references/skill-builder/scripts-guide.md`: load when bundling executables in `scripts/`.
-- `references/skill-builder/hooks.md`: load when installing, tuning, or troubleshooting the hook.
+## What to write in the body
+
+- **Goal, why, and done criteria** instead of a numbered script. A script makes the agent
+  follow it when the task does not fit. Number steps only where order is load-bearing: a
+  migration, an interview whose question order shapes the answers.
+- **Gotchas**: concrete corrections to mistakes the agent makes untold ("the `users` table
+  soft-deletes; filter `deleted_at IS NULL`"). Keep them inline so they are seen before the
+  situation. Each correction you make to the agent belongs here.
+- **Cut the obvious.** Ask of each line: would the agent get this wrong without it? Drop
+  definitions and advice like "handle errors appropriately".
+- **Normal volume.** State each rule once with its reason. Shouting such as "you MUST",
+  "NEVER", "CRITICAL", or "be extra careful" makes current models over-apply the rule to
+  cases it was never meant for. A hard boundary stays, plainly: "Do not run the migration
+  without `--backup`; a failed run cannot be rolled back otherwise."
+- **One final check, not a ritual.** Skip "double-check your work" and per-step self-review;
+  models check their work unprompted. Give one concrete check, ideally a script, with a retry
+  limit: "`scripts/validate.py out/` exits 0; on failure fix what it names, rerun up to 3
+  times, then report what remains."
+- **No scripted reasoning** ("think step by step", `<thinking>` scaffolds); built-in thinking
+  covers it.
+- **Say when delegating helps** (parallel independent work, a fresh context for a blind
+  review); do not mandate a team of specialist subagents, which costs far more tokens.
+- **Defaults, not menus.** "Use pdfplumber; for scanned PDFs, pdf2image with pytesseract"
+  beats a list of five libraries.
+- **Procedures over answers.** A reusable method (read the schema, join on the `_id`
+  convention) outlives one task's specific query.
+- **Prescriptive only where fragile**: "run exactly `migrate.py --verify --backup`".
+- **Templates over prose** for output formats; agents pattern-match structure.
+- **Plan, validate, execute** for batch or destructive work: write an intermediate file,
+  check it against the source of truth, then act. Validator errors should name the fix:
+  "Field 'signature_date' not found; available: customer_name, signature_date_signed".
+- **Every reference needs a load trigger.** "See references/" is never acted on; "read
+  `references/api-errors.md` if the API returns non-200" is.
+
+## Scripts
+
+- Non-interactive: agents run in non-TTY shells, so a prompt hangs forever. Input comes from
+  flags, env vars, or stdin; a missing flag errors with the valid options and a usage line.
+- `--help` with flags and one example; it is how the agent learns the interface, and it
+  enters context, so keep it short.
+- Errors say what was wrong, what was expected, what to try.
+- Data to stdout as JSON or delimited text, diagnostics to stderr.
+- Idempotent ("create if not exists"), because agents retry. `--dry-run` and an explicit
+  `--confirm` for destructive work. Distinct exit codes per failure, listed in `--help`.
+- Harnesses truncate output past roughly 10-30K chars: default to a summary, offer
+  `--limit`/`--offset` or `--output <file>`.
+- Self-contained deps: Python inline metadata (PEP 723) run with `uv run`; Deno `npm:` or
+  `jsr:` imports; Bun auto-installs without `node_modules`; Ruby `bundler/inline`.
+- A one-off command for an existing tool pins its version (`uvx ruff@0.8.0`,
+  `npx eslint@9`) and states prerequisites. Move it to a script once it is hard to get right
+  first try, or when every run reinvents the same helper.
+
+## Output evals
+
+Store cases in `evals/evals.json`: a realistic prompt, a prose expected output, optional
+input files. Start with 2-3; you learn what good looks like from the first outputs, so write
+assertions after seeing them. Run each case with and without the skill (or the previous
+version), each in a fresh context: a subagent where the harness has them, else a new session.
+
+- An assertion is checkable ("valid JSON", "axes labeled", "at least 3 recommendations"),
+  not vague ("good") or brittle (an exact phrase).
+- A PASS needs concrete evidence; a heading with one vague sentence under it fails.
+- Drop assertions that pass in both configs; fix ones that fail in both.
+- Pass-with, fail-without is where the skill earns its place. Weigh the delta against cost:
+  +50 points for 13 seconds is worth it, 2x tokens for +2 points is not.
+- High variance means ambiguous instructions or a flaky eval.
+- To compare two versions, give both outputs to a blind LLM judge.
+- Human feedback must be specific ("months sorted alphabetically") to act on.
+
+Feed failures, feedback, and transcripts back as general fixes, not patches for one case.
+Stop when feedback comes back empty or gains plateau.
 
 ## Gotchas
 
 - **`name` must equal the folder name.** `pdf-tools/` with `name: pdf_tools` cannot be
   invoked; installers resolve by path.
-- **A vague description never fires.** "Helps with X" loses to every sibling. Name user
-  phrasings, including ones that never say the domain word.
-- **Overlapping siblings steal triggers.** Two planning skills with similar descriptions
-  fire on each other's queries. A one-line "Not for ..." on each fixes most of it.
-- **Do not paste failed eval queries into the description.** That overfits; generalize to the
-  category the query represents.
-- **References without a load trigger are never read.** "See references/" is not a trigger;
-  "Load the API-errors reference if the API returns non-200" is.
-- **Bundled scripts must be non-interactive.** Agents run in non-TTY shells; a prompt hangs
-  forever. Take input from flags, env vars, or stdin.
-- **Body size is paid on every activation.** Over ~5K tokens, move detail to `references/`.
-- **Scope is a coherent unit.** "Query database + format results" is one skill; adding
-  "+ admin operations" makes it trigger imprecisely.
+- **Overlapping siblings steal triggers.** A one-line "Not for ... (use X)" on each fixes
+  most of it.
+- **Read execution traces, not only outputs.** Wasted steps come from vague instructions,
+  instructions that do not fit the task, or too many options without a default.
+- **Scope is a coherent unit.** "Query database + format results" is one skill; adding admin
+  operations makes it trigger imprecisely.

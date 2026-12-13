@@ -117,10 +117,7 @@ function showSlide(idx) {
   const notes = slide.querySelector("aside.notes");
   notesPanel.innerHTML = notes ? notes.innerHTML : "";
 
-  // Auto-exit fullscreen-scene mode on slide change
-  document.querySelectorAll(".fullscreen-scene-active").forEach((el) => {
-    el.classList.remove("fullscreen-scene-active");
-  });
+  exitFullscreenScenes();
 }
 
 function next() {
@@ -248,6 +245,7 @@ function onKey(ev) {
       if (state.demoOpen) toggleDemo();
       else if (state.overviewOpen) toggleOverview();
       else if (state.notesOpen) toggleNotes();
+      else exitFullscreenScenes();
       break;
     case "R":
     case "r":
@@ -260,15 +258,25 @@ document.addEventListener("keydown", onKey);
 
 // --- Fullscreen-scene toggle (per-slide) -----------------------------
 //
-// Slides that opt in have a `<button data-fullscreen-scene>Toggle</button>`.
-// Clicking it adds `.fullscreen-scene-active` to the slide so CSS overrides
-// position the panels into a bottom bar.
+// A slide opts in with `<button class="fs-toggle" data-fs-toggle>> Play
+// full-screen</button>`. Clicking it adds `.fullscreen-scene` to the slide,
+// which styles.css turns into a bottom bar. Esc or a slide change exits.
 
-document.addEventListener("click", (ev) => {
-  const btn = ev.target.closest("[data-fullscreen-scene]");
-  if (!btn) return;
-  const slide = btn.closest(".slide");
-  slide?.classList.toggle("fullscreen-scene-active");
+const FS_ON = "x Exit full-screen", FS_OFF = "> Play full-screen";
+
+function exitFullscreenScenes() {
+  document.querySelectorAll(".slide.fullscreen-scene").forEach((s) => {
+    s.classList.remove("fullscreen-scene");
+    const b = s.querySelector("[data-fs-toggle]");
+    if (b) b.textContent = FS_OFF;
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-fs-toggle]");
+  const slide = btn?.closest(".slide");
+  if (!slide) return;
+  btn.textContent = slide.classList.toggle("fullscreen-scene") ? FS_ON : FS_OFF;
 });
 
 // --- Boot ------------------------------------------------------------

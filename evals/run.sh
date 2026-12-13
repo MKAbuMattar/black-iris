@@ -18,15 +18,16 @@
 #   - tools denied unless the case asks for them; those cases are scored apart
 set -u
 
-cond="${1:?usage: run.sh <baseline|treatment> <model>}"
-model="${2:?usage: run.sh <baseline|treatment> <model>}"
+usage="usage: run.sh <baseline|oneliner|treatment> <model>"
+cond="${1:?$usage}"
+model="${2:?$usage}"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 out="$repo/evals/out/$cond"
 mkdir -p "$out"
 
 case "$cond" in
-  baseline|treatment) ;;
-  *) echo "condition must be baseline or treatment"; exit 2 ;;
+  baseline|oneliner|treatment) ;;
+  *) echo "$usage"; exit 2 ;;
 esac
 
 command -v claude >/dev/null || { echo "claude CLI not on PATH"; exit 2; }
@@ -37,19 +38,22 @@ trap 'rm -rf "$work"' EXIT
 echo "condition: $cond   model: $model"
 echo "workdir:   $work   (neutral, outside the repo)"
 
+oneliner="The reader has ADHD: answer in line one, short blocks, no em dashes, no AI vocabulary, no closing offer."
 n=0
 while IFS=$'\t' read -r id tools prompt; do
   [ -n "$id" ] || continue
   n=$((n + 1))
-  args="--setting-sources "
-  [ "$tools" = "none" ] && args="$args --disallowed-tools Bash,Write,Edit,Read,Glob,Grep"
-  if [ "$cond" = "treatment" ]; then
-    prompt="/black-iris $prompt"
-    # The treatment needs the skill loaded; the baseline must not have it.
-    args="--setting-sources user,project"
-  fi
+  # No user or project settings in any arm: an installed plugin's hooks
+  # would otherwise fire in the baseline too and contaminate the comparison.
+  args=(--setting-sources "")
+  [ "$tools" = "none" ] && args+=(--disallowed-tools Bash,Write,Edit,Read,Glob,Grep)
+  case "$cond" in
+    treatment) prompt="/black-iris $prompt"; args+=(--plugin-dir "$repo") ;;
+    # Control: does one sentence buy what 16 KB of skill does?
+    oneliner) args+=(--append-system-prompt "$oneliner") ;;
+  esac
   printf '  %-12s ' "$id"
-  body="$( cd "$work" && printf '%s' "$prompt" | claude -p --model "$model" $args 2>&1 )"
+  body="$( cd "$work" && printf '%s' "$prompt" | claude -p --model "$model" "${args[@]}" 2>&1 )"
   {
     echo "<!-- judge:begin -->"
     printf '%s\n' "$body"

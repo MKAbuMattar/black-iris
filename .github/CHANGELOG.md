@@ -50,6 +50,16 @@ whether to upgrade.
 - Every domain file is ASCII now, and the lint covers it; 1,506 em
   dashes would have pulled the writing toward the tell the Cut list bans.
 
+### Changed
+
+- The lints now fail an all-caps booster or a verification ritual in any
+  skill file, and fail if the skill's markdown grows past a byte budget that
+  only goes down. They also check that every typed command has its Claude
+  Code and Gemini copies.
+- `evals/run.sh` loads no user plugins in any arm, so another plugin's hooks
+  cannot leak into the baseline, and the treatment keeps its tool limit. A new
+  `oneliner` arm tests whether one sentence of instruction matches the skill.
+
 ### Removed
 
 - From that repo, `humanizer` and `autodream` (Deslop and Memory do the

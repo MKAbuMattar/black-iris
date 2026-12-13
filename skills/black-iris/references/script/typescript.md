@@ -1,13 +1,14 @@
-# TypeScript Script Developer
+# TypeScript
 
-Production-ready TypeScript scripts: strict tsconfig, ESM, typed argv from `parseArgs`,
-an `Error` hierarchy that carries exit codes, exhaustiveness via `never`, and graceful
-signals. For a plain JavaScript script, `references/script/javascript.md` applies.
+Strict tsconfig, ESM, typed argv from `parseArgs`, an `Error` hierarchy that carries exit
+codes, exhaustiveness via `never`. For a plain JavaScript script,
+`references/script/javascript.md` applies; its runtime, package-manager, and Node gotchas
+hold here too.
 
 ## Skeleton
 
-Every new script has this shape. The entry guard makes the file safe to `import` in a
-test; `main()` returns the exit code and only the entry block sets it.
+The entry guard makes the file safe to `import` in a test; `main()` returns the exit code
+and only the entry block sets it.
 
 ```ts
 #!/usr/bin/env node
@@ -97,35 +98,40 @@ if (isEntry) {
 }
 ```
 
-When editing an existing script, match its conventions and tsconfig rather than
-imposing this one.
+In an existing script, keep its conventions and tsconfig.
 
-## Workflow
+## Run, build, packages
 
-1. If the script needs packages, the repo's lockfile picks the manager; with none, use a
-   saved preference or ask once. `references/script/typescript/package-managers.md` has the commands, the
-   required dev dependencies, and a starter `package.json`.
-2. Default runtime: Node 20+ via `tsx`, built with `tsc` for distribution. Load
-   `references/script/typescript/runtimes-and-build.md` for plain `node` type stripping, Bun, Deno, `tsc`
-   builds, single binaries, and tsconfig presets.
-3. Start the tsconfig from `assets/script/typescript/templates/tsconfig.template.json`: `strict`,
-   `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `NodeNext`.
-4. Copy the closest template from `assets/script/typescript/templates/`: `script.template.ts` (single
-   purpose), `cli-tool.template.ts` (subcommands), `file-processor.template.ts` (batch
-   with a typed bounded pool). `assets/script/typescript/examples/csv-analyzer.ts` is a complete worked
-   script (typed CSV streaming, gzip, error hierarchy, running stats).
-5. Load `references/script/typescript/patterns.md` for typed argv, discriminated-union errors,
-   `assertNever`, branded paths, env validation with zod, async generators, and the
-   typed pool.
-6. Load `references/script/typescript/cross-platform.md` when the script must run on Windows or macOS too.
-7. Load `references/script/typescript/anti-patterns.md` when reviewing or hardening an existing script.
-8. Write TSDoc on exported APIs and a `<script>.md` reference from
-   `references/script/typescript/documentation.md`.
-9. Done when `npx tsc --noEmit` passes and `node script/typescript/validate-script.mjs <script.ts>`
-   scores 90% or more (shebang, TSDoc, `import type`, `node:` prefix, typed `main`,
-   declared types, `exitCode` errors, no `any`, parseArgs, stderr logging, no sync fs,
-   entry guard, SIGINT). Fix what they flag; after two rounds, report any remaining
-   failure with the reason.
+Dev dependencies: `typescript`, `@types/node` pinned to the Node floor's major (v20 types
+differ from v18), and `tsx`. Run with `npx tsx script.ts` (`--watch` to restart), or
+`node --import tsx script.ts` to pass node flags. Build with `tsc` only to ship: point
+`bin` at `dist/cli.js`, set `"files": ["dist"]`, and add `"prepare": "tsc"` so the build
+runs on `npm install -g .` and `npm pack`. `tsc` keeps the shebang.
+
+Start the tsconfig from `assets/script/typescript/templates/tsconfig.template.json`
+(`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `NodeNext`), or extend
+`@tsconfig/node20`. Match `target` to the lowest runtime: Node 18 ES2022, Node 20 ES2023,
+Node 22 and current Bun or Deno ES2024. `NodeNext` module and resolution for Node;
+`ESNext` with `Bundler` for Bun or a bundler. Deno ignores tsconfig and reads `deno.json`.
+
+Single binary: `bun build --compile --target=bun src/cli.ts --outfile my-tool` or
+`deno compile --allow-read src/cli.ts --output my-tool`. `pkg` is in maintenance mode, and
+Node's single-executable support is still experimental.
+
+## Templates
+
+Start from the closest file in `assets/script/typescript/templates/`: `script.template.ts`
+(single purpose), `cli-tool.template.ts` (subcommands), `file-processor.template.ts`
+(batch with a typed bounded pool). `assets/script/typescript/examples/csv-analyzer.ts` is
+a complete worked script (typed CSV streaming, gzip, error hierarchy, running stats).
+
+## Done check
+
+`npx tsc --noEmit` passes and `node script/typescript/validate-script.mjs <script.ts>`
+scores 90% or more (shebang, TSDoc, `import type`, `node:` prefix, typed `main`, declared
+types, `exitCode` errors, no `any`, parseArgs, stderr logging, no sync fs, entry guard,
+SIGINT). The validator wants TSDoc on exports; a `--help` may add a `types:` line per
+option.
 
 ## Gotchas
 
@@ -137,18 +143,19 @@ imposing this one.
   unions; `erasableSyntaxOnly` (TS 5.8+) makes `tsc` enforce it.
 - Relative imports under `NodeNext` need an extension: `./helpers.js` when `tsc` or tsx
   builds, the real `./helpers.ts` under plain `node` (with `allowImportingTsExtensions`
-  or `rewriteRelativeImportExtensions`). `tsc` does not rewrite `.js` paths for you.
+  plus `noEmit`, or `rewriteRelativeImportExtensions`, TS 5.7+). `tsc` does not rewrite
+  `.js` paths for you.
 - An arrow typed `(): void => process.stderr.write(...)` fails to compile, because
   `write` returns `boolean`. Use a block body.
-- The plain `argv[1] === fileURLToPath(import.meta.url)` guard never matches through an
-  npm `bin` symlink, so `main()` silently does nothing. Compare `realpathSync(argv[1])`.
-- `process.exit()` can drop stdout still queued for a pipe; set `process.exitCode`.
 - `noUncheckedIndexedAccess` is outside `strict` and is the flag that catches
   `arr[0].name` on an empty array. A single `!` right after a length check is fine.
-- `catch (err)` is `unknown`; narrow with `instanceof` or a guard. `JSON.parse` returns
-  `any`: assign to `unknown`, then validate (zod or a guard) instead of casting.
+- `isolatedModules` keeps each file safe for per-file transpilers (tsx, Bun, esbuild).
+- `catch (err)` is `unknown`; narrow with `instanceof` or a guard such as
+  `err is NodeJS.ErrnoException` for `.code`. `JSON.parse` returns `any`: assign to
+  `unknown`, then validate (zod or a guard) instead of casting.
 - `as unknown as T` and `as any` hide real type errors; `@ts-expect-error` (with a
   reason) beats `@ts-ignore` because it fails once the error is gone.
-- `__dirname` is undefined in ESM; use `dirname(fileURLToPath(import.meta.url))`.
-- Logs go to stderr; stdout is for the script's real output.
-- `SIGTERM` is never delivered on Windows; register it on POSIX only.
+- `Object.keys(obj)` is `string[]` by design; cast deliberately when you own the object.
+- Throw `Error` subclasses only; a thrown string loses the stack and `instanceof`.
+- `switch` on an error's `kind` with `default: assertNever(err)` makes a new error class
+  a compile error until it is handled.

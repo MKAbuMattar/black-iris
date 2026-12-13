@@ -2,97 +2,80 @@
 
 ## When
 
-Interview the user one question at a time, branch by branch, until every open decision in their plan or design is resolved. Each question carries a recommended answer and a short why; anything the codebase can answer is read, not asked. Use whenever the user wants to talk a plan through before building, resolve open decisions, walk a design tree, or align on a spec, with phrases like "grill me on this", "interview me about this plan", "walk me through the decisions", "help me clarify this design", "what am I missing", or "ask me questions until it's clear". The user answers every question; the output is a resolved decision list. Not for a one-shot written stress-test report with no back-and-forth (use deep-discovery), not for producing a site map or phased task plan (use information-architecture), and not for reviewing an existing diff (use qa).
+Interview the user one question at a time until every open decision in their plan, design
+doc, RFC, or spec is resolved ("grill me on this", "walk me through the decisions"). Each
+question carries a recommended answer; anything the codebase can answer is read, not asked.
+Done means no open decisions remain, or the user calls stop, and they have confirmed the
+summary. Skip it when the answers are obvious.
 
-An interactive interview that resolves a plan's decisions one at a time. Every question comes
-with your recommended answer and why, so the user reacts instead of designing from scratch.
-Done means no open branches remain (or the user calls stop) and the user has confirmed the
-summary of resolved decisions.
+Where it meets a mode or entry, use that instead:
 
-## When to use
+- A written stress-test report with no back-and-forth: deep-discovery.
+- A decision between named options the user wants weighed, not walked: Council.
+- Generating options for an open question: Ideate.
+- A diff or PR to review: Review. A site map or phased plan: information-architecture.
 
-- The user pasted a plan, design doc, RFC, or PR description and wants it resolved before
-  implementation.
-- "Grill me", "interview me", "walk me through this", "find the gaps in this plan".
-- You are about to implement something non-trivial and the spec leaves obvious branches
-  open (auth model, error semantics, rollout).
+Write no code while the interview is open; the deliverable is a resolved plan.
 
-Skip it for trivial work where the answer is obvious.
+## The loop
 
-## How this differs from deep-discovery
+Order matters here: reading before asking saves turns, and dependency order keeps an early
+answer from invalidating a later one.
 
-Deep-discovery is a self-dialogue: 100 internal questions, one written synthesis, no
-round-trips. Plan-interview is live: one question, the user's answer, the next question. If
-the user wants a report without being asked anything, that is deep-discovery.
+1. **Read everything given** and list each decision it settles (premises, never re-asked) and
+   each it leaves open, including ones it never mentions: error semantics, rollout,
+   rollback, observability, auth boundaries.
+2. **Resolve what the code can answer.** Current behavior, schemas, versions, flags, error
+   formats, and local conventions are read. What the new behavior should be, priorities,
+   risk appetite, deadlines, and anything outside the workspace are asked. When code answers
+   part of it, carry the reading in the premise: "v2 routes use `{error: {code, message}}`;
+   match it?" not "what's the error format?" If the code is inconsistent, say so and
+   recommend the unification. If a system is not in the workspace, say what you could not
+   find rather than guess.
+3. **Ask the unblocked question that unblocks the most,** preferring the costliest to
+   reverse, not the document's order.
+4. **After each answer,** resolve it, unblock dependents, mark questions it made moot as
+   killed, and add branches it revealed. Keep the tree as a flat list:
 
-## Workflow
-
-The loop order matters: reading code before asking avoids wasted turns, and dependency order
-keeps later questions from being invalidated by earlier answers.
-
-1. **Read everything they gave you** (plan, doc, RFC, branch, prior conversation) and list
-   every decision it answers and every one it leaves open, including ones it never mentions
-   (error semantics, rollout, rollback, observability, auth boundaries).
-2. **Build a decision tree**: open, resolved, blocked-by, and premises the user already
-   stated. Load `references/plan-interview/decision-tree.md` for the format and update rules.
-3. **Resolve what the code can answer.** Current behavior, schemas, versions, flags, and
-   conventions come from reading, not asking. Load `references/plan-interview/codebase-first.md` for the
-   ask-vs-read split.
-4. **Ask the open question that unblocks the most.** One question per turn, in the shape
-   below. Load `references/plan-interview/question-patterns.md` for question shapes and pushing back on
-   vague answers.
-5. **Update the tree after each answer.** Resolve it, unblock dependents, kill questions the
-   answer made moot, add branches it revealed.
-6. **Repeat until the tree is empty,** then print the summary and confirm it.
+```
+RESOLVED:  D1: auth model -> bearer token (user, Q2)
+OPEN:      D5: rate limit policy
+BLOCKED:   D6: rate limit storage [by D5]
+KILLED:    D7: rate limit error shape (moot: no rate limit in v1)
+PREMISES:  relational DB is the primary store (from plan)
+```
 
 ## Question shape
 
 ```
-**Q[n]: <single question, framed as a choice or concrete decision>**
+**Q[n]: <one decision, framed as a choice or a concrete value>**
 
-**My recommendation:** <concrete answer>
+**My recommendation:** <one answer>
 
-**Why:** <one or two sentences of rationale>
-
-<optional: trade-off, alternative, or what this unblocks downstream>
+**Why:** <one or two sentences: what it gives, what it gives up, what it unblocks>
 ```
-
-When done:
-
-```
-**Plan resolved.** Open decisions: 0. Summary:
-- <decision 1> -> <chosen answer>
-- <decision 2> -> <chosen answer>
-```
-
-## Available resources
-
-- `references/plan-interview/question-patterns.md`: good question shapes, the recommendation pattern,
-  trade-off phrasing, pushing back on vague answers.
-- `references/plan-interview/decision-tree.md`: tracking branches and dependencies, picking the next
-  question, updating after an answer, what to do when the tree gets too big.
-- `references/plan-interview/codebase-first.md`: "could the code answer this?" before asking.
-- `assets/plan-interview/examples/full-example.md`: worked interview on a sample plan.
-
-## Gotchas
 
 - **One question per turn, even when three are related.** The first answer usually reshapes
-  the other two, and a multi-question dump gets partial answers.
-- **"It depends" is not a recommendation.** Pick one and justify it; the user can say no.
-  If you cannot recommend, the question is too abstract; drill down until you can.
-- **Read, then ask the choice.** "What's the error format?" wastes a turn the code could
-  answer. "v2 routes use `{error: {code, message}}`; match it?" carries the reading in the
-  premise.
-- **Dependency order, not document order.** The artifact's order is rarely the order in
-  which decisions block each other.
-- **Never ask a question whose premise the last answer killed.** Update the tree first.
-- **Vague answers are not resolved.** "Handle errors gracefully" needs a follow-up: "retry
-  once and surface, or fail closed and alert?"
-- **Do not re-ask resolved decisions or stated premises** in different words. Check the tree.
-- **Over ~15 open decisions means the plan is too vague** for one session. Offer to resolve
-  one branch first or split the interview.
-- **"That's enough, let's build" is a stop.** Summarize what is resolved, flag what is still
-  open, and exit without a "one more thing".
-- **Stop when the tree is empty.** The goal is shared understanding, not question count.
-- **No code while the interview is open.** The deliverable is a resolved plan, not a
-  partial implementation.
+  the others, and a multi-question turn gets partial answers.
+- **Always recommend.** The user reacting is cheaper than the user generating. "It depends"
+  is not a recommendation; if you cannot recommend, the question is too abstract, so drill
+  down. Drop the recommendation only for a pure values call or context you lack
+  (regulatory, organizational), and still offer structured options.
+- **Vague answers are not resolved.** "Handle errors gracefully" gets "retry once and
+  surface, or fail closed and alert?" "Both, depending" gets "what rule picks which?" "You
+  decide" gets your call, stated for confirmation.
+- **More than about 15 open decisions** means the plan is too vague for one session; offer to
+  resolve one branch first or split the interview.
+
+## Ending
+
+When the tree is empty, print the summary and ask the user to confirm it:
+
+```
+**Plan resolved.** Open decisions: 0.
+- <decision> -> <chosen answer>
+Premises taken as given: <list>
+```
+
+"That's enough, let's build" is a stop: summarize what is resolved, flag what is still open,
+and exit without a "one more thing".

@@ -2,102 +2,98 @@
 
 ## When
 
-Audit an existing codebase for shallow modules: interfaces nearly as complex as their implementation, one concept smeared across many tiny files, pure functions extracted "for testability" while bugs hide in how they are called, and modules leaking across fake seams. Surface them as deepening candidates, apply the deletion test, walk the picked one's design with the user, and optionally compare several interface designs. Use whenever the user wants to improve the architecture of code that already exists, find refactoring opportunities, consolidate tightly-coupled modules, or make code more testable, with phrases like "where can we refactor", "find architecture friction", "this code feels over-abstracted", "too many tiny files", "help me deepen modules", or "audit my codebase". Not for greenfield design or a build plan (use information-architecture), stress-testing a proposal (use deep-discovery), resolving a written plan's decisions (use plan-interview), or reviewing one PR (use qa).
+Existing code with shallow modules: interfaces nearly as complex as their implementation, one
+concept smeared across many thin files, pure functions extracted "for testability" while bugs
+hide in how callers compose them, single-adapter ports. Output: a numbered list of deepening
+candidates, then a resolved design for the one the user picks. Not for reviewing one diff
+(Review mode), greenfield design or a build plan (information-architecture), stress-testing a
+proposal (deep-discovery), or formatting and linting (pre-commit-setup).
 
-Find architectural friction in existing code and propose deepening opportunities: refactors
-that turn shallow modules into deep ones by moving their seams. The aim is testability,
-locality, and navigability for humans and agents. Done means a numbered list of candidates
-that each survived the deletion test, and, for any candidate the user picks, a resolved
-design.
+Done means about 5-10 candidates, each with a counted deletion test, and for a picked one,
+decisions resolved with the user. No code during the audit: the deliverable is a proposal.
 
-## When to use
+## Vocabulary
 
-- Audit a codebase, find refactor opportunities, consolidate coupled modules, or identify
-  shallow abstractions.
-- Organically grown code that is harder to navigate or change than it should be.
-- Unit tests on extracted pure functions pass while the real flow breaks.
-- High coverage that says nothing about whether the real flow works.
+Use these terms exactly, so audits stay comparable across modules and sessions. Avoid
+"component", "service", "API", and "boundary": each means different things to different
+readers ("boundary" collides with DDD's bounded context).
 
-Skip it for formatting or linting (use pre-commit-setup).
-
-## The vocabulary is the point
-
-Use the terms in `references/architecture-audit/language.md` exactly, and avoid "component", "service", "API",
-and "boundary". Those mean different things to different readers and invite re-litigation;
-consistent terms make audits comparable across modules and sessions.
-
-Eight terms: **Module**, **Interface**, **Implementation**, **Depth**, **Seam**,
-**Adapter**, **Leverage**, **Locality**. Three principles: the **deletion test**, **the
-interface is the test surface**, and **one adapter means a hypothetical seam, two mean a
-real one**.
-
-## Workflow
-
-1. **Read the optional context.** A domain glossary (`CONTEXT.md`, `GLOSSARY.md`) and ADRs
-   (`docs/adr/`, `architecture/decisions/`) name the good seams and record decisions not to
-   re-litigate. Continue without them if absent. Load `references/architecture-audit/optional-context.md`.
-2. **Explore for friction**, sequenced by friction signal rather than path order. On a wide
-   codebase, a read-only search subagent keeps the scan out of your context; on a small one,
-   read directly. Load `references/architecture-audit/exploration.md` for the signals and anti-signals.
-3. **Apply the deletion test** to every shallow-looking module: if deleting it makes
-   complexity vanish, it was a pass-through; if complexity reappears across N callers, it
-   earns its keep.
-4. **Present a numbered list of candidates**, about 5-10, in the format of
-   `assets/architecture-audit/templates/deepening-candidate.md`: files, problem, deletion test, solution
-   sketch, dependency category, benefits (locality, leverage, tests), risks. Domain
-   vocabulary for what the module is; `language.md` vocabulary for its shape. No interfaces
-   yet. Ask which to explore.
-5. **Walk the picked candidate's design tree** with the user, one decision at a time:
-   constraints, dependencies, what sits behind the seam, which tests survive. The
-   plan-interview skill fits here. Load `references/architecture-audit/deepening.md` for dependency categories
-   and testing strategy.
-6. **Optionally design the interface several ways** when the design space is open and the
-   user wants to compare. Load `references/architecture-audit/interface-design.md`.
-7. **Update the project's docs as decisions land.** Add new concepts to the glossary; when
-   the user rejects a candidate for a load-bearing reason, offer to record an ADR so future
-   audits don't re-suggest it.
-
-## Available resources
-
-- `references/architecture-audit/language.md`: the eight terms, three principles, their relationships, and
-  the framings this skill rejects.
-- `references/architecture-audit/exploration.md`: friction signals (shallow modules, scattered concepts, leaks
-  across non-seams, testability theater, single-adapter ports), anti-signals, sequencing.
-- `references/architecture-audit/deepening.md`: four dependency categories (in-process, local-substitutable,
-  remote-but-owned, true-external), how each is tested across the seam, "replace, don't
-  layer".
-- `references/architecture-audit/interface-design.md`: comparing radically different interface designs
-  ("Design It Twice"), with or without parallel subagents.
-- `references/architecture-audit/optional-context.md`: using glossaries and ADRs, adding terms, recording
-  rejections as ADRs.
-- `assets/architecture-audit/templates/deepening-candidate.md`: per-candidate format.
-- `assets/architecture-audit/examples/full-example.md`: worked audit from exploration to resolved refactor.
-
-## Gotchas
-
-- **"Looks shallow" is a hunch; the deletion test is the check.** Run it before proposing.
-- **Depth is leverage, not line count.** "Long implementation behind a short signature" is
-  the popular framing and it rewards padding. Ask how much behavior a caller gets per unit
-  of interface learned.
-- **The interface is more than the signature.** Invariants, ordering, error modes,
-  configuration, performance. A "small" interface hiding a 12-step ordering rule is not
+- **Module**: anything with an interface and an implementation, at any scale.
+- **Interface**: everything a caller must know: signature plus invariants, ordering, error
+  modes, configuration, performance. A short signature hiding a 12-step ordering rule is not
   small.
-- **One adapter is not a seam.** A port with a single implementation adds indirection.
-  Real seams have two adapters, typically production and test.
-- **Internal seams stay internal.** A deep module may have private seams its own tests use;
-  they must not leak into the external interface. Tests are not callers.
-- **Don't propose tests that reach past the interface.** Needing to means the module is
-  the wrong shape.
-- **Replace tests, don't layer them.** After deepening, old unit tests on the shallow
-  modules are waste; delete them and test at the new interface.
-- **No interfaces in the candidate list.** It is a menu. Designing early collapses it into
-  one branch before the user picks.
-- **Pure-function extraction is often testability theater.** If the bugs live in how
-  callers compose the functions, their unit tests catch nothing. Look for it explicitly.
-- **Long files and repeated lines are not friction by themselves.** A 2,000-line file with
-  one tight interface is fine; three similar lines beat a premature abstraction.
-- **ADR conflicts only when the pain is real.** Mention a contradicted ADR only if current
-  friction warrants reopening it; don't enumerate every refactor an ADR forbids.
-- **Read ADRs before exploring** so you don't re-suggest what a past session rejected.
-- **No code during the audit.** The deliverable is a refactor proposal, not a partial
-  implementation.
+- **Depth**: behavior a caller gets per unit of interface learned. Not a line-count ratio,
+  which rewards padding.
+- **Seam**: where the interface lives; placing it is its own decision. Put it where the
+  variation is.
+- **Adapter**: what fills a seam (production, test, contract fake). One adapter is a
+  hypothetical seam, just indirection; two make it real.
+- **Leverage** (callers) and **Locality** (maintainers: change and bugs land in one place)
+  are what depth buys.
+
+Name modules with the project's domain words (from `CONTEXT.md`, `GLOSSARY.md`, or the code's
+own type names) and their shape with the words above. Do not invent domain terms.
+
+## The work
+
+Read ADR titles (`docs/adr/`, `architecture/decisions/`) before exploring, so you do not
+re-suggest what a past session rejected. Glossary and ADRs are optional; audit without them.
+
+**Friction signals.** Pass-through functions and delegating "managers"; one concept such as
+Order split across handler, validator, mapper, service, each thin, so a small change touches
+five files; module B mutating what module A returns; unit-tested pure functions while the
+untested orchestrator calls them in the wrong order; tests that need seven collaborators or a
+private dependency; an `IFooService` with one implementation "in case we swap". On a wide
+codebase a read-only search subagent keeps the scan out of your context.
+
+**Not friction.** A long file with one tight interface. Three similar lines (they may belong
+to different concepts). Slow tests (a tooling problem). A bad name alone.
+
+**Deletion test.** "Looks shallow" is a hunch until you imagine deleting the module: if
+complexity vanishes it was a pass-through; if it reappears across N callers, name N.
+
+**Candidates.** Use `assets/architecture-audit/templates/deepening-candidate.md`. Sort by
+pain now, then reversibility, then dependency category (in-process easiest). No interfaces in
+the list: it is a menu, and designing early collapses it before the user picks. One candidate
+that dwarfs the rest goes alone, with a follow-up audit offered.
+
+**Dependency category** decides how the deepened module is tested across its seam:
+
+| Category | Example | Test with |
+|---|---|---|
+| In-process | pure logic, memory state | the interface directly, no adapter |
+| Local-substitutable | embedded DB, fake clock | the stand-in inside the suite; seam stays internal |
+| Remote but owned | your own service | a port plus in-memory adapter; HTTP adapter in production |
+| True external | payments, SMS | an injected port and a mock adapter, plus sandbox contract tests |
+
+Build a local stand-in only when the dependency is deterministic and small to fake; for a
+large stateful one (a search engine) prefer the port. Calling a third-party SDK directly makes
+every caller know it, which is what turns the module shallow. A cross-team seam needs a
+contract test, or the sides drift.
+
+**Walking the pick.** One decision at a time (plan-interview's loop fits): constraints, what
+sits behind the seam, which tests survive. Internal seams a module's own tests use stay out
+of its interface; tests are not callers. A test that must reach past the interface means the
+module is the wrong shape.
+
+**Replace, don't layer.** Old unit tests on the shallow modules go in the same change that
+adds tests at the new interface; keeping both doubles maintenance and makes every refactor
+break twice. Remove the shallow modules in that change too. Safe order for a big one:
+interface plus stub delegating to the old modules, tests against the stub, migrate callers
+one at a time, swap in the real implementation, delete the old code. Each step reverts alone.
+
+**Design it twice** only when the design space is open and the module is costly to get wrong;
+skip it when one shape is obvious or the user named the interface. Draft 3-4 designs
+independently, because a design written after reading another drifts toward it; parallel
+subagents give that for free. Constraints: minimal interface (1-3 entry points), maximum
+flexibility, best common-case caller, and ports-and-adapters when the dependency is remote or
+external. Each gives interface (with invariants and error modes), a usage example, what hides
+behind the seam, dependency strategy, trade-offs. Compare on depth, locality, seam placement,
+common-case length, cost of the next requirement, then recommend one or a hybrid. Three
+near-identical designs mean the briefs were too similar.
+
+**Docs as decisions land.** Add new concepts to the glossary, creating one only when the
+first concept needs it. Mention a contradicted ADR only when present friction justifies
+reopening it. When the user rejects a candidate for a reason the code does not show
+(regulatory, organizational, a chosen trade-off), offer an ADR so future audits skip it:
+Status, Date, Context, Decision, Consequences, Alternatives, readable in 90 seconds.

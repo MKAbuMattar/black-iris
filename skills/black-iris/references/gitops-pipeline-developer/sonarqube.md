@@ -1,64 +1,14 @@
 # SonarQube quality gate
 
-How the pipeline scans code, fetches the gate result, and blocks on failure. Load this when configuring `sonar-project.properties` or the quality gate.
-
-## The flow
-
-1. **CI runs the scanner** (`sonar-scanner` CLI or the Maven / Gradle / npm wrapper) against the working copy. The scanner uploads issues, coverage, and duplication metrics to the SonarQube server.
-2. **Server applies the quality gate**: a set of conditions on the new code. Default conditions: A reliability rating, A security rating, < 3% duplications on new code, >= 70% coverage on new code.
-3. **CI polls** `GET /api/qualitygates/project_status?projectKey=...` until the analysis is `SUCCESS` (or fails with `ERROR`).
-4. **Pipeline fails** if the gate status is `ERROR` or `WARN`.
-
-The gate must be set to **block** in the SonarQube admin UI (Project Settings -> Quality Gate). A gate that only warns is a gate that doesn't gate.
-
-## `sonar-project.properties`
-
-Minimum viable config, copy `assets/gitops-pipeline-developer/templates/sonar-project.properties.template` and fill in:
-
-```properties
-sonar.projectKey=<unique-project-key>          # globally unique on the server
-sonar.projectName=<human-readable-name>
-sonar.projectVersion=${VERSION}                # piped from the pipeline
-
-sonar.sources=src
-sonar.tests=tests
-sonar.exclusions=**/*.generated.*,**/vendor/**,**/node_modules/**
-sonar.test.inclusions=**/*.test.*,**/*.spec.*
-
-# Coverage report, produced by the test stage
-sonar.javascript.lcov.reportPaths=coverage/lcov.info
-sonar.python.coverage.reportPaths=coverage.xml
-sonar.go.coverage.reportPaths=coverage.out
-
-# Pull request decoration (GitHub / GitLab / Bitbucket)
-sonar.pullrequest.key=${PR_NUMBER}
-sonar.pullrequest.branch=${BRANCH_NAME}
-sonar.pullrequest.base=${TARGET_BRANCH}
-```
-
-`sonar.projectKey` lives in the URL of the project on the server; it's globally unique per SonarQube instance. Don't reuse keys across repos.
-
-## Coverage report paths by language
-
-The scanner needs the _path to the report file_, not the source root. Generate the report in your test stage; tell Sonar where it landed.
-
-| Language     | Coverage tool                                 | Report file                     | Property                               |
-| ------------ | --------------------------------------------- | ------------------------------- | -------------------------------------- |
-| JS / TS      | `nyc` / `c8` / `vitest`                       | `coverage/lcov.info`            | `sonar.javascript.lcov.reportPaths`    |
-| Python       | `coverage.py` (XML)                           | `coverage.xml`                  | `sonar.python.coverage.reportPaths`    |
-| Go           | `go test -coverprofile`                       | `coverage.out`                  | `sonar.go.coverage.reportPaths`        |
-| Java (Maven) | `jacoco`                                      | `target/site/jacoco/jacoco.xml` | `sonar.coverage.jacoco.xmlReportPaths` |
-| Rust         | `cargo-tarpaulin`                             | `cobertura.xml`                 | `sonar.coverageReportPaths`            |
-| .NET         | `dotnet test --collect:"XPlat Code Coverage"` | `coverage.cobertura.xml`        | `sonar.cs.opencover.reportsPaths`      |
-
-For the test command itself, **use the project's package manager**: `pnpm test`, `uv run pytest`, `cargo test`, etc.
+Load when configuring `sonar-project.properties` or the gate. Start from
+`assets/gitops-pipeline-developer/templates/sonar-project.properties.template`.
 
 ## Pipeline stage
 
 ```groovy
 stage('SonarQube scan') {
     steps {
-        withSonarQubeEnv('sonarqube-server') {       // configured under Manage Jenkins -> Configure System
+        withSonarQubeEnv('sonarqube-server') {       // Manage Jenkins -> Configure System
             sh """
                 sonar-scanner \\
                     -Dsonar.projectVersion=${VERSION} \\
@@ -68,57 +18,46 @@ stage('SonarQube scan') {
             """
         }
         timeout(time: 10, unit: 'MINUTES') {
-            waitForQualityGate abortPipeline: true   // hard fail on ERROR
+            waitForQualityGate abortPipeline: true
         }
     }
 }
 ```
 
-`waitForQualityGate` requires the SonarQube Jenkins plugin and a webhook configured on the SonarQube server pointing back at Jenkins (`Administration -> Webhooks`). Without the webhook, `waitForQualityGate` polls indefinitely.
+`waitForQualityGate` needs the SonarQube Jenkins plugin and a server webhook back to Jenkins
+(`Administration -> Webhooks`); without the webhook it polls forever. GitHub Actions and
+GitLab: `sonarsource/sonarqube-quality-gate-action` or a curl loop on
+`/api/qualitygates/project_status`.
 
-For GitHub Actions / GitLab CI, the equivalent is the `sonarsource/sonarqube-quality-gate-action` (or a curl-poll loop on `/api/qualitygates/project_status`).
+Fail on `ERROR` and `WARN`. Pipe `sonar.projectVersion` on every run, or Sonar treats every
+analysis as one version and new-code conditions never trigger.
 
-## Quality gate conditions, what to set
+## Gate conditions, on new code only
 
-The "Sonar way" gate is a fine starting point but tune for your repo:
+Gating the whole codebase blocks every merge on historical debt; new-code conditions ratchet.
 
-| Condition                       | Recommended                 | Why                                                                    |
-| ------------------------------- | --------------------------- | ---------------------------------------------------------------------- |
-| Coverage on new code            | >= 70% (>= 80% for libraries) | Keeps test coverage from sliding; existing-code coverage is left alone |
-| Duplicated lines on new code    | < 3%                        | Prevents copy-paste regressions                                        |
-| Maintainability rating new code | A                           | Code smells in new code are addressed before merge                     |
-| Reliability rating new code     | A                           | New bugs are zero-tolerance                                            |
-| Security rating new code        | A                           | New vulnerabilities are zero-tolerance                                 |
-| Security hotspots reviewed      | 100%                        | Forces explicit "this is fine" / "this is a real risk" judgments       |
+| Condition | Value |
+|---|---|
+| Coverage | >= 70% (>= 80% for libraries) |
+| Duplicated lines | < 3% |
+| Reliability, security, maintainability rating | A |
+| Security hotspots reviewed | 100% |
 
-**On new code only.** Gating on the whole codebase punishes you forever for any historical debt. New-code conditions ratchet up quality without a "fix everything first" project.
+## Coverage report paths
 
-## Exclusions
+The scanner wants the report file, not the source root. A missing file reads as 0% and fails
+the gate.
 
-Add to `sonar.exclusions` (file-glob, comma-separated):
+| Language | Report | Property |
+|---|---|---|
+| JS / TS | `coverage/lcov.info` | `sonar.javascript.lcov.reportPaths` |
+| Python | `coverage.xml` | `sonar.python.coverage.reportPaths` |
+| Go | `coverage.out` | `sonar.go.coverage.reportPaths` |
+| Java (Maven) | `target/site/jacoco/jacoco.xml` | `sonar.coverage.jacoco.xmlReportPaths` |
+| Rust (tarpaulin) | `cobertura.xml` | `sonar.coverageReportPaths` |
+| .NET | `coverage.cobertura.xml` | `sonar.cs.opencover.reportsPaths` |
 
-- Generated code: `**/*.generated.*`, `**/*.pb.go`, `**/*_pb2.py`, `**/dist/**`, `**/build/**`
-- Vendored deps: `**/vendor/**`, `**/node_modules/**`, `**/third_party/**`
-- Migrations (data-shaped, not code-shaped): `**/migrations/**`
-- Test fixtures: `**/fixtures/**`, `**/__snapshots__/**`
-
-Don't exclude regular tests, they belong in `sonar.tests`, scanned but counted as test code.
-
-## PR decoration
-
-When properly configured, SonarQube comments on the PR with the analysis result. Configure once per project under **Project Settings -> Pull Request Decoration**:
-
-- GitHub: install the SonarQube GitHub App, add the repo.
-- GitLab: configure a project-access token, add `sonar.pullrequest.gitlab.repository`.
-- Bitbucket: configure with a Bitbucket Cloud OAuth client.
-
-The pipeline's `sonar.pullrequest.*` properties tell the scanner this is a PR analysis; the server posts the comment automatically.
-
-## Common mistakes
-
-- **Quality gate set to "WARN" instead of "BLOCK".** The build passes; the regression lands.
-- **`sonar.projectVersion` not piped.** Sonar treats every analysis as the same version, and the new-code conditions never trigger.
-- **No webhook configured** -> `waitForQualityGate` hangs indefinitely. The plugin docs are misleading on this; the webhook is mandatory.
-- **Missing coverage report path.** Coverage shows as 0% and the gate fails. Confirm the test stage produced the file at the configured path before the scanner runs.
-- **Gating on the whole codebase, not new code.** New-code conditions are the "ratchet"; whole-codebase conditions are the "you can never improve anything until you've fixed everything" trap.
-- **Excluding too aggressively.** A `sonar.exclusions=**/*.go` survives review easily. Audit exclusions every release.
+Exclude generated code (`**/*.pb.go`, `**/*_pb2.py`), vendored deps, migrations, and fixtures;
+tests go in `sonar.tests`, not exclusions. PR decoration is set once per project under
+Project Settings -> Pull Request Decoration (GitHub App, GitLab project token with
+`sonar.pullrequest.gitlab.repository`, or Bitbucket Cloud OAuth).

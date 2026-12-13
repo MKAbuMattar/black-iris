@@ -2,108 +2,80 @@
 
 ## When
 
-Stress-test an idea, design, architecture, plan, strategy, product, business idea, trading system, patch, or skill/plugin proposal with a 100-question self-interrogation, and hand back one synthesis: top issues, top strengths, recommended changes, an honest bottom line. Use whenever the user wants deep discovery, idea interrogation, hole-poking, pre-commitment review, a plan vetted, or a 100-question dive, with phrases like "poke holes in this", "stress test this design", "find the weaknesses", "is this idea any good", "before I commit, vet this", "what could go wrong", or "brainstorm this from scratch". The user gets a report, not a conversation. Not for a live one-question-at-a-time walk through a plan's decisions (use plan-interview), not for writing a site map or phased build plan (use information-architecture), and not for finding shallow modules and refactors in an existing codebase (use architecture-audit).
+Stress-test an idea, design, plan, product, strategy, trading system, or skill proposal by
+interrogating it alone, then hand back one written synthesis. The user gets a report, not a
+conversation. Use it before a costly or hard-to-reverse commitment; skip it when the answer
+fits in a sentence.
 
-Exhaustively explore a topic before anyone commits to it: 100 sequential questions, each
-built on the previous answer, then a synthesis. The user sees the synthesis, not the
-questions. Done means the deliverable below is filled in for the topic's domain, with every
-claim traceable to something in the topic or flagged as an assumption.
+Where it meets a mode or entry, use that instead:
 
-## When to use
+- A decision between named options with stakes ("should I X or Y", "pressure-test this"):
+  Council, which weighs it with five advisors and gives one verdict.
+- Generating options for an open question with no canonical answer: Ideate.
+- A diff or PR someone else wrote: Review.
+- Resolving a plan's decisions with the user, one question at a time: plan-interview.
+- A site map or phased build plan: information-architecture. Refactors in existing code:
+  architecture-audit.
 
-- Before committing to a design, architecture, plan, or migration.
-- Before approving a non-trivial patch, branch, or pull request.
-- Before launching a product, business plan, go-to-market motion, or pricing model.
-- Before deploying a trading strategy or anything with money at risk.
-- Before publishing a skill, plugin, MCP server, or agent integration.
-- Debugging, when root causes need exhaustive exploration.
+## The run
 
-Skip it for trivial fixes, routine work, or anything whose answer fits in one sentence. Its
-cost is justified by high-cost or hard-to-reverse decisions.
+Pick a mode: **evaluation** (interrogate an existing proposal), **exploration** (build toward
+one from scratch), or **comparison** (a full run per option, 2-3 options, then compare; half a
+run each misses what a full one finds). If the topic, context, or goal is too vague to
+interrogate, ask up to three questions first; do not invent facts or constraints, flag
+unknowns as gaps.
+
+Ask questions in your own reasoning or a scratch file; the user sees only the synthesis. Start
+with "What is the goal, and how do we get there?" and let each question follow from the last
+answer, because a thread of answers reaches flaws a checklist misses. Cover these areas,
+roughly in this order, since stress tests mean little before the mechanics are understood:
+foundation (goal, constraints, assumptions), mechanics, stress testing, alternatives
+(including doing nothing), feasibility, refinement, synthesis.
+
+**How long.** There is no fixed count. Stop when a stretch of about ten concrete questions
+finds nothing new and you have already revisited the foundation answers. Do not stop at the
+first quiet stretch before that: a short pass finds the obvious problems, and the flaws worth
+the run usually sit in the early assumptions, which were guesses. Ask of each "is that
+actually true?" once the mechanics are clear. Report the number of questions asked.
+
+- **Follow the pain.** When an answer reveals a flaw, spend the next few questions on it; the
+  first crack is usually the surface of a deeper one.
+- **Go concrete.** "How much latency at 100x load?" beats "is latency a concern?"; "what
+  happens when the database is down?" beats "what if a dependency fails?"
+- **A quiet stretch means ask sharper questions, not invent flaws.** List fewer issues and
+  say so rather than pad the top ten.
+- **Always ask the "do nothing" alternative.** It is the check most often skipped, and it
+  kills many weak build proposals (hire one more person vs build a tool).
+- **Near the end, force a decision:** "if this shipped Monday, what is the smallest version
+  that works?"
+
+## Domain probes
+
+Pick the domain by the deliverable the user needs. Probes worth asking beyond the obvious:
+
+| Domain | Deliverable | Probes people skip |
+|---|---|---|
+| Software architecture | Revised architecture, top 3 risks, build order | Half-rolled-out deploy; secrets rotated while a node caches the old one; flag toggled mid-request; poison message; traffic outrunning autoscaling; upstream rate limits; cold-start cost; what the "boring" solution lacks |
+| Business / product | Revised go-to-market, milestones, top 3 existential risks, worth-pursuing verdict | Why now, what changed; who pays vs who uses; the do-nothing cost in money |
+| Trading / financial | Revised strategy with parameters, P&L conservative/base/optimistic, risks, phased rollout with capital phases and kill switch | Break-even move after fees; backtest realism (slippage, partial fills, latency, survivorship); bad print; exchange down mid-position; key rotation mid-day; risk of ruin at current sizing; rules to pause and retire |
+| Skill, plugin, MCP server | Verdict, files to create/edit/split/remove, should- and should-not-trigger prompts, validation commands, install and restart notes | Does the description name siblings it must not fire for; do validation commands fail loudly when the plugin is not discovered; lines that shout or script reasoning a current model does unprompted; user-specific paths |
+| Cross-domain (build vs buy, a strategic bet) | Top issues, strengths, revised proposal, bottom line | Use only when the topic truly spans domains, not when two fit; then pick by deliverable |
 
 ## Deliverable
 
 ```
-Topic: [what we're exploring]
+Topic: [what we explored]
 Mode: [evaluation | exploration | comparison]
-Domain pattern: [software architecture | code review | skill/plugin creation | business/product | trading/financial | general]
-Questions asked: 100
+Domain: [from the table]
+Questions asked: [n]
 
-Top 10 critical issues found
-Top 10 strengths
-Recommended changes (with rationale)
-Revised proposal (if the original needs significant changes)
-Honest bottom line: one paragraph, no sugar-coating
+Top critical issues (up to 10)
+Top strengths (up to 10)
+Recommended changes, with rationale
+Revised proposal, if the original needs significant change
+Honest bottom line: one paragraph
 ```
 
-Match the shape to the domain: a code review ends in an approve/request-changes verdict with
-file references, a trading run in P&L and risk, a business run in a revised go-to-market and
-existential risks. Each pattern file names its own deliverable.
-
-## Workflow
-
-1. **Preflight.** Identify the topic, the available context, the focus, and the starting
-   point. If any is too ambiguous to interrogate usefully, ask at most three clarifying
-   questions first.
-2. **Pick the mode.** Evaluation: interrogate an existing proposal. Exploration: build
-   toward a complete proposal from scratch. Comparison: a full pass per option (2-3), then
-   compare.
-3. **Pick the domain pattern.** Open `references/deep-discovery/question-patterns.md` (the router), then
-   load only the closest file:
-   - System, API, data, infra design: `references/deep-discovery/software-architecture.md`
-   - Patch, branch, pull request: `references/deep-discovery/code-review.md`
-   - Agent skill, plugin, MCP server, integration: `references/deep-discovery/skill-and-plugin-creation.md`
-   - Business, product, go-to-market: `references/deep-discovery/business-product.md`
-   - Trading, financial, market strategy: `references/deep-discovery/trading-financial.md`
-   - Genuinely cross-domain: `references/deep-discovery/general-pattern.md`
-4. **Run the 100 questions** in your own reasoning or a scratch file; they are working
-   material, not output. Q1 is "What is the goal, and how do we get there?" Each question
-   follows from the previous answer, because a thread of answers is what reaches the
-   non-obvious flaws a checklist misses.
-
-   | Phase                      | Questions | Focus                                                    |
-   | -------------------------- | --------- | -------------------------------------------------------- |
-   | Foundation                 | Q1-Q10    | Goal, constraints, assumptions, what makes this unique   |
-   | Mechanics                  | Q11-Q30   | How it works, components, data flow, dependencies        |
-   | Stress testing             | Q31-Q50   | Edge cases, failure modes, what breaks first             |
-   | Competitive / alternatives | Q51-Q65   | What exists, what's different, what's the real edge      |
-   | Feasibility                | Q66-Q80   | Can this actually be built/done, what are the blockers   |
-   | Refinement                 | Q81-Q90   | Improvements, optimizations, what was missed             |
-   | Synthesis                  | Q91-Q100  | Final architecture, honest assessment, actionable output |
-
-5. **Present the synthesis** in the deliverable shape. Show the raw Q&A only if asked.
-
-`assets/deep-discovery/examples/full-example.md` shows a complete run.
-
-## Available resources
-
-- `references/deep-discovery/question-patterns.md`: domain router; read first.
-- `references/deep-discovery/software-architecture.md`: system, API, data, infra design.
-- `references/deep-discovery/code-review.md`: patch, branch, pull request review.
-- `references/deep-discovery/skill-and-plugin-creation.md`: agent skill, plugin, MCP server, integration.
-- `references/deep-discovery/business-product.md`: strategy, product, go-to-market, pricing.
-- `references/deep-discovery/trading-financial.md`: trading systems, financial strategies, market edges.
-- `references/deep-discovery/general-pattern.md`: fallback for genuinely cross-domain topics.
-- `assets/deep-discovery/examples/full-example.md`: worked run on a sample proposal.
-
-## Gotchas
-
-- **The value is past Q50.** A 30-question pass surfaces the obvious problems and is just a
-  review. Run all 100 unless the user asks for a shorter run.
-- **Follow the thread, and the pain.** If Q23 finds a flaw, Q24 explores it. Spend 3-5
-  questions on each revealed problem; the first crack is usually the surface of a deeper one.
-- **Revisit Q1-Q10 around Q50.** The early answers were guesses. Ask of each "is that
-  actually true?" This is where most missed flaws are.
-- **Go concrete.** "How much latency at 100x load?" beats "is latency a concern?" "What
-  happens when the database is down?" beats "what if a dependency fails?"
-- **A quiet Q50 means go more concrete, not invent a flaw.** If nothing is breaking, ask
-  sharper questions. Never manufacture issues to fill the top-10; list fewer and say so.
-- **Do not invent facts or constraints.** Unknowns go to preflight questions or are flagged
-  as gaps in the synthesis.
-- **Comparison mode is a full 100 per option,** not 50 each. Each option gets the full
-  interrogation before the comparison.
-- **Stop at Q100.** A run that wants to keep going had unfocused early questions; propose a
-  fresh discovery on the new sub-topic instead.
-- **General is for cross-domain topics, not indecision.** If two patterns fit, the router's
-  disambiguation picks by deliverable.
-- **Honest beats diplomatic.** A softened bottom line defeats the purpose of the run.
+Shape the middle to the domain's deliverable. Show the raw questions only if asked. A softened
+bottom line defeats the purpose of the run. If a run wants to keep going on a new sub-topic,
+propose a fresh run on it instead of stretching this one.

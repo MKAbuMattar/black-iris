@@ -189,19 +189,6 @@ variable "items" {
 }
 ```
 
-## wrappers/outputs.tf
-
-```hcl
-output "wrapper" {
-  description = "Map of outputs of a wrapper."
-  value       = module.wrapper
-}
-```
-
-## wrappers/versions.tf
-
-Identical to root `versions.tf`.
-
 ## README.md (the static portion)
 
 ```markdown
@@ -260,11 +247,3 @@ dr = { network_vnet_name = "dr-vnet", network_vnet_cidr = "10.1.0.0/16" }
 
 See the `<provider>_network_vnet` registry page for the full argument list.
 ```
-
-## What this example demonstrates
-
-- Minimum-viable module: 8 files, 2 directories.
-- No dynamic blocks (the resource is flat).
-- Standard outputs: id, name, cidr, region, status.
-- Wrapper that handles the create-toggle and the four user-facing variables.
-- README ready for terraform-docs injection.

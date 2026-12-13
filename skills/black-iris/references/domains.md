@@ -1,19 +1,13 @@
 # Domains: work no mode covers
 
-Black-iris has no mode for these domains, so this table hands the ask to an
-entry. Each entry is a reference like any mode's: a `## When` section that says
-what it covers and what it does not, then the work. Open the one entry that
-matches and follow it; it names its deeper files under `references/<entry>/`,
-its templates under `assets/<entry>/`, and its scripts under `<entry>/`, all
-relative to the skill root.
+Open the one entry that matches the ask. Each has a `## When` section, then
+the work; it names its deeper files under `references/<entry>/`, templates
+under `assets/<entry>/`, and scripts under `<entry>/`, relative to the skill
+root. On style, the repo's convention wins, then the entry, then black-iris.
 
-Shape, Build, and the Cut list govern the reply and every file you write. Where
-an entry's style rule disagrees, the repo's own convention wins first, then the
-entry, then black-iris.
-
-A black-iris mode outranks an entry on its own ground: "review this" is Review,
-"brainstorm" is Ideate, "council this" is Council, "humanize" is Deslop, memory
-is Memory. Use an entry only when the ask is its domain.
+A mode outranks an entry on its own ground: "review this" is Review,
+"brainstorm" is Ideate, "council this" is Council, "humanize" is Deslop,
+memory is Memory.
 
 | The ask | Entry |
 |---|---|
@@ -33,5 +27,4 @@ is Memory. Use an entry only when the ask is its domain.
 | A UI that looks AI-generated, "de-slop this design" | `references/ui-deslop.md` |
 | Teaching mode: explain as a tutor while working | `references/teacher-mode.md` |
 
-Each entry has a typed command, `/black-iris:<entry>`, like a mode. A new
-entry needs a row here and the same three command files a mode has.
+Each entry also has a typed command, `/black-iris:<entry>`.

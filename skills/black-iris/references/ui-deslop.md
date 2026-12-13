@@ -2,118 +2,143 @@
 
 ## When
 
-Remove signs of AI-generated visual design from UIs. Use when building, reviewing, or reshaping any UI (web pages, dashboards, apps, decks, landing pages) to make it look intentional and human-designed instead of templated, or when the user says "this looks AI-generated", "looks like every SaaS site", "make it less generic", "de-slop this UI", or "audit the design". Detects and fixes the purple-gradient hero, glassmorphism overload, sparkle/emoji iconography, generic bento grids, cookie-cutter feature cards, fake depth via shadow stacking, hover-lift cards, colored left-border stripes, the universal fade-up entrance, centered-everything layouts, token/variant soup, and default-font/default-palette syndrome. Not for prose (use black-iris deslop for AI-sounding text) and not for building a new design from scratch with no existing UI to audit.
+Audit and correct an existing UI (screenshot, live artifact, or code, including one you
+just generated) that looks templated: "this looks AI-generated", "looks like every SaaS
+site", "de-slop this design". AI-sounding prose is Deslop mode ("deslop", "humanize"),
+except UI copy inside the layout (pattern 11). A fresh design from nothing is a generative
+design skill's job; run this catalog on its result.
 
-Find and remove the defaults that make an interface look generated, and replace them
-with choices grounded in the actual product and content. This is the visual counterpart
-of a prose humanizer: same idea, applied to layout, color, type, motion, and interaction.
-It audits and corrects an existing UI (a screenshot, a live artifact, or code), including
-one you just generated. For a fresh design from nothing, a generative design skill fits
-better; use this catalog afterward to audit the result.
+The diagnostic: if one sentence describing the color, type, and layout could fit any SaaS
+landing page, it is slop. The fix is never "make it fancier"; it is "make it specific to
+this product".
 
-The diagnostic: if one sentence describing this design's color, type, and layout could
-apply to any SaaS landing page, it is slop. The fix is never "make it fancier"; it is
-"make it specific to this product."
-
-## Guardrails: classify before you delete
+## Classify before you delete
 
 Most de-slop damage comes from deleting things that only look decorative.
 
-- **A separator is not a partial border.** A one-sided border is a tell on a card
-  (pattern 15), but the same CSS draws dividers, heading underlines, table rules,
-  timeline spines, blockquote bars, and keycap edges. Treat it as slop only when the
-  element is a box (has background and radius).
-- **A label carrying data is content.** `"Latest Resources"` above a heading is
-  decoration; `"12 Posts, 4 Categories"` is information. Restyle it, keep it.
-- **Transparent one-sided borders are usually state indicators.** `border-left: 2px
-  solid transparent` that colors on active or hover is a selection affordance.
-- **Some borders are shapes.** Transparent side borders plus a solid top is a CSS
-  triangle; `border-right: 2px solid currentColor` is often a caret.
-- **Form follows the real asset.** Before moving an image into a new slot, check its
-  intrinsic aspect ratio; a 3:1 banner in a 1.7:1 slot crops or squashes.
-- **Scoped styles don't reach children.** In Astro, Vue SFCs, and CSS Modules,
-  "duplicate" style blocks can be legitimate. Check before consolidating.
-- **Finish a sweep or revert it.** Restyling one of 60 instances of a shared value reads
-  as a bug, not a decision.
+- **A one-sided border is slop only on a box** (background plus radius). The same CSS
+  draws dividers, heading underlines, table rules, timeline spines, blockquote bars, keycap
+  edges, CSS triangles (transparent sides plus a solid top), and carets
+  (`border-right: 2px solid currentColor`). A transparent one that colors on hover or
+  active is a selection affordance.
+- **A label carrying data is content.** "Latest Resources" is decoration; "12 Posts, 4
+  Categories" is information. Restyle it, keep it.
+- **Check an image's intrinsic ratio before moving it:** a 3:1 banner in a 1.7:1 slot
+  crops or squashes.
+- **Scoped styles do not reach children.** In Astro, Vue SFCs, and CSS Modules,
+  "duplicate" style blocks can be legitimate.
+- **Finish a sweep or revert it.** One of 60 instances restyled reads as a bug.
 
-## Visual patterns
+## Patterns
 
-Load `references/ui-deslop/patterns.md` before classifying anything: each entry carries the tells,
-why it reads as AI, the fix, and the caveats that separate slop from a deliberate choice.
-The index alone is not enough to make those calls.
+Each line: the tell, then the fix. 1-13 are classic generative defaults; 14-22 come from
+measured audits of AI-generated pages and are the ones most often mistaken for
+load-bearing, so run them past the list above.
 
-1. The Big Three Default Looks
-2. Violet/Purple Gradient Everything
-3. Glassmorphism Overload
-4. Sparkle / Emoji Iconography
-5. Bento Grid by Default
-6. The Generic Feature Card x 3
-7. Shadow Stacking / Fake Depth
-8. Centered-Everything Hero
-9. Default Font Pairing
-10. Rounded-Pill Everything / Radius Soup
-11. The "Get Started" / "Powering the Future of X" Copy Loop
-12. Testimonial Carousel with 5 Stars
-13. Uniform Section Rhythm
-14. Hover-Lift and Hover-Scale on Cards
-15. The Colored One-Sided Border Stripe
-16. The Universal Fade-Up Entrance
-17. The Eyebrow Chip Above Every Heading
-18. Token / Variant Soup
-19. Untouched Component-Library Defaults
-20. Placeholder Content Shipped In Place
-21. Accessibility Left On The Floor
-22. Palette Sprawl / No Color Discipline
+1. **Big Three looks:** cream (~#F4F1EA) plus serif plus terracotta (~#D97757); near-black
+   plus one glowing acid accent; broadsheet hairlines with zero radius. Also shadcn-gray
+   plus Tailwind-blue, permanent dark mode with grey body and all-caps labels. Wrong
+   because unconditional. Use one only if the brief calls for it; else derive palette and
+   type from the subject's materials, competitors, and users.
+2. **Indigo-purple-pink gradient** (`#6366f1, #8b5cf6, #ec4899`) on hero, buttons,
+   clipped text, badges. Hunt the glow too: absolute `rounded-full` divs with
+   `blur-2xl/3xl`, and hover halos (`-inset-2 ... blur-xl group-hover:opacity-100`). Fix:
+   4-6 named hex values tied to the subject; a justified gradient goes asymmetric or two
+   colors.
+3. **Glassmorphism on everything** flattens hierarchy. Keep glass for surfaces content
+   slides under: modals, overlays, sticky bars, popovers. Static surfaces get solid fill
+   and a real border.
+4. **Sparkle and emoji icons**, checkmark bullets, emoji nav. Cut decorative ones; a
+   load-bearing icon comes from a real set, sized to the type scale. Emoji in emails, logs,
+   and commit messages are not UI.
+5. **Bento grid by default:** uneven cells that are a feature list in costume. Keep only
+   if cell size reflects real weight; else a list, table, or single column.
+6. **Feature card x 3:** icon circle, three-word title, grey sentence, identical chrome,
+   often with a 1-2-3 steps row and a stat banner. Match the count to real content and
+   vary emphasis.
+7. **Shadow on everything**, or a flat 1px border on every card, or a colored glow
+   shadow. Shadow only for real z-axis (modal, dropdown); separate with whitespace and
+   background shift first.
+8. **Centered-everything hero** on every page. Put a real screenshot or chart beside the
+   copy. A centered title over a symmetric card grid is coherent; judge the hero. If the
+   only artifact is a stock banner, fix the asset or leave the layout.
+9. **Default fonts:** Inter, Geist, Poppins, Roboto, Montserrat, DM Sans everywhere, or
+   Fraunces, Instrument Serif, Space Grotesk over Inter, or one italic serif word in a sans
+   headline. Choose faces for the brief; scale x1.25 apps, x1.333 editorial; body >=16px;
+   60-80 character measure. One family with real weight contrast can be a system: the tell
+   is the default family, not the count.
+10. **Radius:** pill on everything, or six radius values at random with a lone
+    `rounded-3xl`. Two or three radii mapped to meaning (labels square, actions pill,
+    surfaces one value).
+11. **Copy loop:** "The future of X", "Powering X for Y", "Get Started", "Why choose us".
+    Name what the product does in its users' words; CTA is the specific verb ("Import
+    your CSV").
+12. **5-star testimonial carousel** with stock faces. No real, sourced proof: cut the
+    section.
+13. **Uniform section rhythm** and the same divider between every section. Give the most
+    important section the most air; spacing inside a component < between components <
+    between sections, on an 8pt grid. Alternating backgrounds make divider bars redundant.
+14. **Hover lift and scale** (`translateY(-2..-8px)`, `scale(1.02..1.15)`, inflating
+    shadow, nested icon scale). One restrained cue used consistently (border color, tint,
+    underline); transforms only where motion means something; respect
+    `prefers-reduced-motion`.
+15. **Colored left stripe** (`border-left: 4px solid <accent>`) on cards and callouts.
+    Full border, or signal with weight, size, background, position. A deliberate single
+    device (pull-quote, diff gutter) can stay.
+16. **Fade-up entrance** (`opacity: 0`, `translateY(16-24px)`, stagger) on everything.
+    One hero element or nothing; content visible on load needs no fade; easing by intent;
+    a reduced-motion path.
+17. **Eyebrow chip** restating the heading below it. Delete; keep only one that carries a
+    status, count, category, or version, as one site-wide device.
+18. **Token soup:** `border-accent/10`, `/15`, `/20`, `/30` for one component; ad-hoc hex
+    beside tokens. One definition per component, tokens not literals; more than three
+    distinct values for a property without a reason is soup. A half-migrated token is
+    worse than the original.
+19. **Untouched library defaults:** `rounded-2xl shadow-lg p-6`, a Lucide icon over every
+    heading, `blue-500` instead of semantic tokens. Keep the behavior and accessibility,
+    reskin at the theme layer.
+20. **Placeholder content:** lorem ipsum, faker names, `image.png`, `enable: false`
+    sections. Delete the component, data, schema, and types, not just the flag.
+21. **Accessibility:** grey-on-grey, text on busy images, hover-only affordances, no
+    focus style, nameless icon buttons. APCA `Lc` >=75 body, >=45 large, >=30 non-text (or
+    WCAG AA as a floor); visible focus; a scrim behind text on images.
+22. **Palette sprawl:** five-plus hues, pure `#fff`/`#000`, brand accent on the same hue
+    as success or error. About 3 hues at 60/30/10, tinted neutrals, resolve hue collisions.
 
-Patterns 1-13 are the classic generative defaults. Patterns 14-22 come from measured
-audits of AI-generated pages and are the ones most often mistaken for load-bearing, so
-run them past the guardrails. To locate any of them in code, load
-`references/ui-deslop/audit-recipes.md` for ready greps.
+Locate them (Tailwind-ish classes plus CSS; adjust for the stack):
 
-## Process
+```bash
+grep -rnE "blur-(2xl|3xl)|linear-gradient\(.*#(6366f1|8b5cf6|ec4899)" src/      # 2
+grep -rn "backdrop-blur\|backdrop-filter" src/                                   # 3
+grep -rnP "[\x{2728}\x{1F680}\x{1F4A1}\x{2705}]" src/                            # 4
+grep -rhoE "shadow-(sm|md|lg|xl|2xl)" src/ | sort | uniq -c | sort -rn           # 7
+grep -rhoE "rounded-(none|sm|md|lg|xl|2xl|3xl|full)" src/ | sort | uniq -c       # 10
+grep -rn "hover:scale-\|hover:-translate\|group-hover:scale-" src/               # 14
+grep -rnE "border-(left|[tblr])-?(2|3|4|\[[0-9]+px\])" src/                      # 15
+grep -rn -B2 "translateY(1[0-9]px)\|translateY(2[0-9]px)" src/ | grep -i "keyframes\|opacity"  # 16
+grep -rhoE "border-accent/[0-9]+" src/ | sort | uniq -c                          # 18
+grep -rniE "lorem ipsum|placeholder|enable: *false" src/                         # 20
+```
 
-1. Find every instance and name the specific tell before changing it; no silent restyles.
-2. Classify each as decorative or load-bearing. Objective local fixes go ahead. If the
-   taste calls on a live design would change the scope materially, ask before
-   restructuring.
-3. Rewrite each section from the actual subject and content, and commit to at least one
-   specific, justifiable risk rather than only subtracting.
-4. Clean up: dead CSS, empty wrappers left by removed children, orphaned comments,
-   unused classes.
-5. Verify the build passes and the pattern is gone from source.
-6. Ask once, "what makes this so obviously AI-generated?", list what remains, and revise.
+## Work
 
-**Done when** the design could not be swapped onto an unrelated product without looking
-wrong, rhythm, radius, shadow, and motion vary with intent, copy names real things, and
-every piece of information it started with is still there.
+Name the specific tell for every instance before changing it, so no restyle is silent.
+Objective local fixes go ahead; ask before taste calls that would change a live design's
+scope. Rewrite from the product's real content and commit to at least one specific,
+justifiable risk rather than only subtracting. Remove the dead CSS, empty wrappers, and
+unused classes a removal leaves.
 
-## Gotchas
+**Done when** the build passes, the patterns are gone from source, the design would look
+wrong swapped onto an unrelated product, copy names real things, and every piece of
+information it started with is still there. Then ask once, "what still makes this look
+AI-generated?", and fix what that finds.
 
-- **A stale build lies.** A running dev server or old `dist/` can still serve removed
-  markup. When someone says "it's still there", check whether they are looking at
-  compiled output, and that the build actually finished: a killed build leaves a partial
-  directory that greps as a false "0 hits".
-- **Emoji in plain-text payloads are not UI.** Emails, logs, and commit messages are out
-  of scope for pattern 4.
-- **A centered title over a symmetric card grid is coherent.** Judge the hero, not every
-  heading (pattern 8).
-- **One family with real weight contrast can be a system.** Pattern 9 is about the
-  specific default families, not the count of fonts.
-- **Delete placeholder wiring, not just the flag.** A section disabled with `enable:
-  false` still ships its component, data, and types (pattern 20).
+- **A stale build lies.** A running dev server or old `dist/` still serves removed
+  markup, and a killed build leaves a partial directory that greps as a false 0 hits.
 
 ## Output
 
-1. Diagnostic list: patterns present (by number), with file:line evidence and counts,
-   and which patterns were clean, so it reads as an audit rather than a list of
-   complaints.
-2. The revised design (code, artifact, or description).
-3. The remaining-tells audit and the final revision after it.
-4. What you deliberately did not change and why: load-bearing, out of scope, or a taste
-   call that belongs to the owner.
-5. Optional: the single boldest choice kept in, in one line.
-
-Modeled on Wikipedia's "Signs of AI writing", applied to visual design. Patterns 14-22
-draw on large-scale DOM and CSS audits of AI-generated sites and on applying this skill
-to real codebases, where the cleanup and the classification turned out to be the real
-work.
+1. Diagnostic: patterns present by number with file:line and counts, and which were clean.
+2. The revised design.
+3. The remaining-tells pass and what it changed.
+4. What you left alone and why: load-bearing, out of scope, or the owner's taste call.

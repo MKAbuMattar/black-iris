@@ -1,5 +1,5 @@
 ---
-description: Stress-test an idea in one written 100-question report
+description: Stress-test an idea in one written report, asking until new questions stop finding issues
 argument-hint: <the task>
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob

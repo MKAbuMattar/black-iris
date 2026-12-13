@@ -1,4 +1,4 @@
-description = "black-iris deep-discovery: stress-test an idea in one written 100-question report"
+description = "black-iris deep-discovery: stress-test an idea in one written report, asking until new questions stop finding issues"
 prompt = """
 Use the black-iris-deep-discovery skill from this extension for the request below. It
 loads references/deep-discovery.md from the black-iris skill; follow that entry, and

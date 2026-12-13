@@ -1,13 +1,12 @@
-# JavaScript Script Developer
+# JavaScript
 
-Production-ready Node.js scripts: ESM, `parseArgs`, `node:fs/promises`, diagnostics on
-stderr, `Error` subclasses that carry exit codes, and graceful signals. For a TypeScript
-script, `references/script/typescript.md` applies instead.
+Node.js scripts: ESM, `parseArgs`, `node:fs/promises`, `Error` subclasses that carry exit
+codes. For a TypeScript script, `references/script/typescript.md` applies instead.
 
 ## Skeleton
 
-Every new script has this shape. The entry guard makes the file safe to `import` in a
-test; `main()` returns the exit code and only the entry block sets it.
+The entry guard makes the file safe to `import` in a test; `main()` returns the exit code
+and only the entry block sets it.
 
 ```js
 #!/usr/bin/env node
@@ -67,30 +66,40 @@ if (isEntry) {
 }
 ```
 
-When editing an existing script, match its conventions (CJS stays CJS unless the user
-asks to migrate).
+CJS stays CJS in an existing script unless the user asks to migrate.
 
-## Workflow
+## Runtime and packages
 
-1. If the script needs packages, the repo's lockfile picks the manager; with none, use a
-   saved preference or ask once. `references/script/javascript/package-managers.md` has the commands,
-   `engines`, and when a standalone script needs a `package.json` at all.
-2. Node 20+ is the default. Load `references/script/javascript/runtimes.md` when the user mentions Bun or
-   Deno, or asks which runtime to use.
-3. Copy the closest template from `assets/script/javascript/templates/`: `script.template.js` (single
-   purpose), `cli-tool.template.js` (subcommands), `file-processor.template.js` (batch
-   with bounded concurrency). `assets/script/javascript/examples/csv-analyzer.js` is a complete worked
-   script (streaming CSV, gzip, error classes, running stats).
-4. Load `references/script/javascript/patterns.md` for parseArgs details, subcommands, logging, error
-   classes, atomic writes, signals with `AbortController`, child processes, streams,
-   concurrency pools, progress, and env config.
-5. Load `references/script/javascript/cross-platform.md` when the script must run on Windows or macOS too.
-6. Load `references/script/javascript/anti-patterns.md` when reviewing or hardening an existing script.
-7. Write reference docs from `references/script/javascript/documentation.md`, inline or as `<script>.md`.
-8. Done when `node --check <script>` is clean and `node script/javascript/validate-script.mjs
-   <script>` scores 90% or more. It checks shebang, ESM, `node:` prefix, parseArgs,
-   stderr logging, sync fs, `require()`, error subclass, main and entry guard, and SIGINT.
-   Fix what it flags; after two rounds, report any remaining failure with the reason.
+Node 20 is the floor (end of life since April 2026, kept for older hosts); Node 24 LTS
+(supported through April 2028) or Node 22 (maintenance through April 2027) is the ideal.
+Set `engines.node` in `package.json` when using anything newer than the floor. Switch
+runtime only when asked: Bun for fast cold start and built-in TS, Deno for its permission
+model or `deno compile` to one binary. Under Deno, args are `Deno.args`; avoid `Bun.*`
+and `Deno.*` globals in a script meant to run anywhere.
+
+Lockfiles: `pnpm-lock.yaml` (pnpm), `yarn.lock` (yarn), `bun.lock` or `bun.lockb` (bun;
+text `bun.lock` is the default since Bun 1.2), `package-lock.json` (npm). With no
+preference, recommend npm (ships with Node) or pnpm (large repos). Commit the lockfile
+and install in CI with the frozen form: `npm ci`, `pnpm install --frozen-lockfile`,
+`yarn install --frozen-lockfile`, `bun install --frozen-lockfile`. A shared project pins
+the manager with `"packageManager": "pnpm@9.10.0"` and `corepack enable`.
+
+A stdlib-only script needs no `package.json`. A standalone one with deps gets one with
+`"type": "module"`, `engines`, and a `bin` entry, which `npm install -g .` turns into a
+command on every OS, including the Windows `.cmd` shim.
+
+## Templates
+
+Start from the closest file in `assets/script/javascript/templates/`: `script.template.js`
+(single purpose), `cli-tool.template.js` (subcommands), `file-processor.template.js`
+(batch with bounded concurrency). `assets/script/javascript/examples/csv-analyzer.js` is a
+complete worked script (streaming CSV, gzip, error classes, running stats).
+
+## Done check
+
+`node --check <script>` is clean and `node script/javascript/validate-script.mjs
+<script>` scores 90% or more. It checks shebang, ESM, `node:` prefix, parseArgs, stderr
+logging, sync fs, `require()`, error subclass, main and entry guard, and SIGINT.
 
 ## Gotchas
 
@@ -98,23 +107,24 @@ asks to migrate).
   runs through an npm `bin` symlink: `argv[1]` is the link, `import.meta.url` the real
   file, and `main()` silently never runs. Compare against `realpathSync(argv[1])`.
 - `process.exit()` ends the process at once and can drop stdout still queued for a pipe.
-  Set `process.exitCode` and let the event loop drain.
-- `console.log` is for the script's real output only; logs go to stderr so `| jq` and
-  `> out.json` stay clean.
+  Set `process.exitCode` and let the event loop drain. Since Node 15 an unhandled
+  rejection already exits 1.
 - `__dirname` is undefined in ESM. Use `dirname(fileURLToPath(import.meta.url))`;
   `import.meta.dirname` needs Node 20.11+.
-- `exec` with user-controlled input is command injection. Use `execFile` with an argument
-  array. On Windows, `npm`, `npx`, and other `.cmd` shims do not spawn without a shell;
-  use `cross-spawn` or the absolute path.
-- `parseArgs` has only `string` and `boolean` types: coerce and validate numbers yourself,
-  and keep `strict: true` so unknown flags fail. That failure is a `TypeError` whose
-  `code` starts with `ERR_PARSE_ARGS_`; rethrow it as a `UsageError` so it exits 2, not 1
-  with a stack trace.
-- Sync fs (`readFileSync`, `existsSync`) blocks the event loop; fine for one config read
-  at startup, never inside the main flow or a loop.
+- Use `execFile` with an argument array, not `exec`. On Windows, `npm`, `npx`, and other
+  `.cmd` shims do not spawn without a shell; use `cross-spawn` or the absolute path.
+- `parseArgs` has only `string` and `boolean` types: coerce and validate numbers yourself;
+  `multiple: true` for repeated flags. Keep `strict: true` so unknown flags fail. That
+  failure is a `TypeError` whose `code` starts with `ERR_PARSE_ARGS_`; rethrow it as a
+  `UsageError` so it exits 2, not 1 with a stack trace. Past about five subcommands,
+  `commander` earns its dependency.
+- Sync fs (`readFileSync`, `existsSync`, `execSync`) blocks the event loop; fine for one
+  config read at startup, not inside the main flow or a loop.
 - `Promise.all` over thousands of items opens them all at once and hits file-descriptor
   and rate limits. Use a bounded pool or `p-limit` past about 50 items.
-- `SIGTERM` is never delivered on Windows; register it on POSIX only. SIGINT exits 130,
-  SIGTERM 143.
+- Large files: `pipeline` from `node:stream/promises` handles backpressure and errors;
+  hand-wired `.pipe()` leaks descriptors on error.
+- Wrap a lower-level error with `new Error(msg, { cause: err })` so the chain survives,
+  and wrap `JSON.parse` to name the file that failed.
 - Use global `fetch` (Node 18+) rather than adding `axios` for a few requests.
-- Set `engines.node` in `package.json` when using a feature newer than the Node 20 floor.
+- `chmod` is a no-op on Windows apart from the read-only bit; call it on POSIX only.

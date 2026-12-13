@@ -74,8 +74,6 @@ One section per TODO above. Use the same task name as the checkbox so they're ea
 **Effort:** ...
 **Depends on:** ...
 
-<!-- Repeat for every TODO. If you can't write Why + Impact for a task, it isn't ready to plan, push back to the user. -->
-
 ---
 
 ## Top 5 highest-impact items

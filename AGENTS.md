@@ -55,7 +55,14 @@ python3 skills/black-iris/scripts/universal/check.py   # lint, exit 0 or fail
 bash skills/black-iris/scripts/linux/check.sh          # same checks in bash
 ```
 
-Both must print `clean`. If you changed a count the lint asserts (Shape 10,
+Both must print `clean`. The lints also enforce the unhobbling guidance as
+policy on every `.md` under `skills/` and `commands/`: no all-caps booster
+(MUST, NEVER, CRITICAL and the like) and no verification ritual ("double-check",
+"think step by step") outside code, backticks, double quotes, or a `>` quote,
+which is how a catalog names a bad phrase. Their total bytes stay under
+`skills/black-iris/scripts/budget`; when you cut, lower that number to the new
+total in the same commit. Never raise it: a rule that needs more words
+replaces weaker ones. If you changed a count the lint asserts (Shape 10,
 Build 5, Cut list 10, 15 ideate frames), update the assertion in all three
 check scripts: `universal/check.py`, `linux/check.sh`, `windows/check.ps1`.
 

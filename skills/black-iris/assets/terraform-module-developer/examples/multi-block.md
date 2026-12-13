@@ -145,13 +145,14 @@ variable "network_acl_associated_subnets" {
 }
 ```
 
-## What this example demonstrates
+## Notes
 
-- **Same iterator name across sibling dynamic blocks** (`rule_cfg` for ingress and egress), each `dynamic` has its own scope.
-- **Two structurally-identical variables** (ingress_rules and egress_rules): declared separately, not via a shared type. Consumers expect each in the registry-canonical name.
-- **Many optional fields** (11 per rule): all use `lookup(..., field, null)`.
-- **Mutually-exclusive fields documented in the heredoc** (source_ip_address vs source_ip_address_group_id), Terraform doesn't enforce this; the heredoc is the only documentation.
-- **Field name fidelity to the provider**: `source_ip_address_group_id`, not `source_address_group_id` (the latter is wrong; check the registry).
+- The two rule variables share a shape but are declared separately, under the
+  registry-canonical names consumers expect.
+- `source_ip_address` and `source_ip_address_group_id` are mutually exclusive. Terraform
+  does not enforce it; the heredoc is the only place it is documented.
+- Field names follow the registry exactly: `source_ip_address_group_id`, not
+  `source_address_group_id`.
 
 ## Wrapper handling
 
