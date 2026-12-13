@@ -50,7 +50,7 @@ python3 skills/black-iris/scripts/universal/install.py --uninstall
 `claude plugin uninstall black-iris` ثم `claude plugin marketplace remove black-iris`.
 
 مع تفعيل العلَم وتحميل الإضافة، يُعاد حقن جسم المهارة
-و`MEMORY.md` الخاص بالمشروع عند كل بداية جلسة واستئناف ومسح وضغط، نحو 15 كيلوبايت.
+و`MEMORY.md` الخاص بالمشروع عند كل بداية جلسة واستئناف ومسح وضغط، نحو 13 كيلوبايت.
 المراجع لا تُحقن؛ يقرأ النموذج المرجع الذي يسمّيه النمط حين يعمل. من دون الإضافة
 لا يفعل العلَم شيئاً.
 

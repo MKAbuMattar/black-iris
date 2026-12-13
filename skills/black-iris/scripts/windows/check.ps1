@@ -71,7 +71,7 @@ foreach ($d in Get-ChildItem -Path (Split-Path $skill -Parent) -Directory -Filte
     if ($f -notin $onDisk) { Hit "$($d.Name)/SKILL.md points at missing references/$f" }
   }
 }
-foreach ($f in $named) { if ($f -notin @('evals.md','domains.md') -and $f -notin $pointed) { Hit "references/$f is routed but has no skills/black-iris-<mode>/ command" } }
+foreach ($f in $named) { if ($f -notin @('evals.md','domains.md','cut.md') -and $f -notin $pointed) { Hit "references/$f is routed but has no skills/black-iris-<mode>/ command" } }
 
 # Each skills\black-iris-<x>\ has its Claude Code and Gemini copies, and no
 # copy outlives its folder.
@@ -108,6 +108,14 @@ foreach ($f in $docs) {
 }
 $budget = [int]((Get-Content (Join-Path $skill 'scripts\budget') -TotalCount 1).Trim())
 if ($total -gt $budget) { Hit "model-facing markdown is $total bytes, over the $budget budget in scripts/budget" }
+
+# references\cut.md must match the Cut list and Pre-send check in SKILL.md.
+if (Test-Path 'references/cut.md') {
+  $sk = (Get-Content 'SKILL.md' -Raw -Encoding UTF8) -replace "`r", ''
+  $sec = $sk.Substring($sk.IndexOf('## Cut list'), $sk.IndexOf('## Mode handoffs') - $sk.IndexOf('## Cut list')).TrimEnd("`n") + "`n"
+  $ct = (Get-Content 'references/cut.md' -Raw -Encoding UTF8) -replace "`r", ''
+  if (-not $ct.EndsWith($sec)) { Hit "references/cut.md has drifted from the Cut list and Pre-send check in SKILL.md" }
+}
 
 $hooks = Join-Path $root 'hooks\hooks.json'
 if (Test-Path $hooks) { try { Get-Content $hooks -Raw | ConvertFrom-Json | Out-Null } catch { Hit "hooks.json is not valid JSON: $_" } }

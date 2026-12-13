@@ -5,11 +5,9 @@ disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash
 ---
 
-Run the black-iris Siq mode on this input: $ARGUMENTS
+Run the black-iris Siq mode on: $ARGUMENTS
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/siq.md` and follow it.
-2. `arm`, `on`, or `off` in the input: run
-   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/black-iris/siq/siq.py"` with it and
-   report the one line it prints. Otherwise write the handoff now.
-3. Apply the Cut list and the Pre-send check from
-   `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/SKILL.md` to everything you write.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/siq.md` and follow
+it, with the Cut list and Pre-send check in
+`${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/cut.md`. With no input,
+ask for it in one line.

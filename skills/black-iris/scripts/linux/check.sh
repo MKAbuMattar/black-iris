@@ -56,7 +56,7 @@ for d in ../black-iris-*/; do
   done
 done
 for f in $(cat $routers | grep -oE '`references/[a-z-]+\.md`' | sed 's#`references/##; s#`##' | sort -u); do
-  case $f in evals.md|domains.md) continue ;; esac
+  case $f in evals.md|domains.md|cut.md) continue ;; esac
   grep -lq "\`\.\./black-iris/references/$f\`" ../black-iris-*/SKILL.md 2>/dev/null || hit "references/$f is routed but has no skills/black-iris-<mode>/ command"
 done
 
@@ -84,6 +84,13 @@ for p in $policy; do hit "$p: booster or ritual (state the rule plainly, once)";
 total=$(find .. ../../commands -name '*.md' -exec cat {} + | wc -c)
 budget=$(head -1 scripts/budget)
 [ "$total" -le "$budget" ] || hit "model-facing markdown is $total bytes, over the $budget budget in scripts/budget"
+
+# references/cut.md must match the Cut list and Pre-send check in SKILL.md.
+if [ -f references/cut.md ]; then
+  sec=$(sed -n '/^## Cut list/,/^## Mode handoffs/p' SKILL.md | sed '$d')
+  n=$(printf '%s\n' "$sec" | wc -l)
+  [ "$(tail -n "$n" references/cut.md)" = "$sec" ] || hit "references/cut.md has drifted from the Cut list and Pre-send check in SKILL.md"
+fi
 
 # Hook files parse.
 h=../../hooks

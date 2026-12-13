@@ -54,7 +54,7 @@ Desinstalar: `claude plugin uninstall black-iris` y luego
 
 Con el indicador puesto y el plugin cargado, cada inicio, reanudacion,
 limpieza y compactacion de sesion reinyecta el cuerpo de la habilidad y el
-`MEMORY.md` del proyecto, unos 15 KB. Las referencias no se inyectan; el modelo
+`MEMORY.md` del proyecto, unos 13 KB. Las referencias no se inyectan; el modelo
 lee la que nombra su modo cuando ese modo se activa. Sin el plugin, el
 indicador no hace nada.
 
