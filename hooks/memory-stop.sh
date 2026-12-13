@@ -42,7 +42,7 @@ git -C "$proj" rev-parse --git-dir >/dev/null 2>&1 || exit 0
 marker="${store}/tmp/memory-nudge-${session}"
 mkdir -p "${store}/tmp" 2>/dev/null
 [ -f "$marker" ] && exit 0
-: > "$marker" 2>/dev/null
+touch "$marker" 2>/dev/null || exit 0
 
 printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"This project has uncommitted work and no black-iris memory index yet. If this session worked out a procedure, hit a trap worth recording symptom first, closed a decision with a rejected alternative, or took a correction from the user, run the black-iris memory mode and write it as episodic before the transcript goes. If none of those happened, ignore this."}}\n'
 exit 0

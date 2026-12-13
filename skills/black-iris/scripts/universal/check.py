@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# requires-python = ">=3.8"
+# requires-python = ">=3.9"
 # ///
 """black-iris self-lint: the rules this skill teaches, applied to this skill.
 
@@ -40,15 +40,15 @@ def section(text, start, end):
     return m.group(0) if m else ""
 
 
-# Every byte ASCII: covers dashes and curly quotes (Cut list 1 and 9) and
-# anything else that would slip past a code-point list.
-text_files = sorted(p for ext in ("*.md", "*.py", "*.sh", "*.ps1", "*.json")
-                    for base in (SKILL, ROOT / "hooks") for p in base.rglob(ext))
+# Every byte ASCII (Cut list 1 and 9) in every text file under skills/ and hooks/, not only the skill's own; binaries
+# (a NUL byte in the first 8 KB, as grep -I decides) are skipped.
+text_files = sorted(p for base in (SKILL.parent, ROOT / "hooks") for p in base.rglob("*")
+                    if p.is_file() and b"\0" not in p.read_bytes()[:8192])
 for f in text_files:
-    for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+    for i, line in enumerate(f.read_bytes().splitlines(), 1):
         if not line.isascii():
             hit(f"{f.relative_to(ROOT)}:{i}: non-ASCII byte (Cut list 1 and 9)")
-        if re.match(r"^Co-[Aa]uthored-[Bb]y:", line):
+        if re.match(rb"^Co-[Aa]uthored-[Bb]y:", line):
             hit(f"{f.relative_to(ROOT)}:{i}: AI trailer (Cut list 10)")
 
 skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
@@ -178,10 +178,10 @@ if hooks.exists():
         json.loads(hooks.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         hit(f"hooks.json is not valid JSON: {e}")
-reinject = ROOT / "hooks/reinject.sh"
-if reinject.exists() and sys.platform != "win32":
-    if subprocess.run(["sh", "-n", str(reinject)]).returncode != 0:
-        hit("reinject.sh has a syntax error")
+if sys.platform != "win32":
+    for h in sorted((ROOT / "hooks").glob("*.sh")):
+        if subprocess.run(["sh", "-n", str(h)]).returncode != 0:
+            hit(f"{h.name} has a syntax error")
 
 if not fails:
     print("clean")

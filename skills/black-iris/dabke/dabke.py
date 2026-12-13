@@ -123,10 +123,13 @@ def main(argv=None):
         if cmd == "hook":
             return hook_stop(siq.read_payload()) if a[1:2] == ["stop"] else 0
         if cmd == "start":
-            words = [w for w in a[1:] if not w.startswith("--")]
-            n = int(a[a.index("--max") + 1]) if "--max" in a else MAX
-            if "--max" in a:
-                words.remove(a[a.index("--max") + 1])
+            rest = a[1:]
+            n = MAX
+            if "--max" in rest:
+                i = rest.index("--max")
+                n = int(rest[i + 1])
+                del rest[i:i + 2]  # by index: a brief word equal to N stays put
+            words = [w for w in rest if not w.startswith("--")]
             brief = " ".join(words).strip()
             if not brief:
                 print('usage: dabke.py start "<brief>" [--max N]')

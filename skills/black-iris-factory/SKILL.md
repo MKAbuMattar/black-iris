@@ -12,4 +12,4 @@ metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/
 Read `../black-iris/references/factory.md` and follow it, with the Cut list
 and Pre-send check in `../black-iris/references/cut.md`. Text after the
 command is the feature and its flags, or `approve <ID>` with answers; with
-none, ask for it in one line.
+none, ask for it.

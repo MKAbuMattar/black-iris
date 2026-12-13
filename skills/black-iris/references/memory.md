@@ -156,11 +156,7 @@ clear. Plain Stop stdout goes to the debug log; Stop needs JSON.
 
 - **Shipped:** `hooks/memory-stop.sh`, off unless
   `~/.BLACK_IRIS_AGENTS/memory-nudge` exists, nudges once per session when
-  there is uncommitted work and no index; never blocks. It is the worked
-  example of Stop JSON (`hookSpecificOutput.additionalContext`) guarded by a
-  `session_id` marker.
-- **SessionStart:** extend `hooks/reinject.sh` with a reminder when the
-  index is older than N days.
+  there is uncommitted work and no index; never blocks.
 - **A scheduled run** has no transcript: only Phase 2 passes 2 to 6; say
   harvest and promotion were skipped.
 

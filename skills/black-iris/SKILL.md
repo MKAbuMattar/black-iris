@@ -43,7 +43,7 @@ the work has to prove itself before it is called done.
 | Commit message, PR title or body, changelog entry | Ship | `references/ship.md` |
 | Name or rename a variable, function, file, or module | Name | `references/naming.md` |
 | Review a diff or PR, yours before commit or someone else's | Review | `references/review.md` |
-| A script or CLI (shell, Python, JS, TS, Go, Make), CI/CD, GitOps, Terraform, pre-commit, a skill, a plan or site map, refactor opportunities in a codebase, stress-testing an idea in a report, grilling a plan, scrubbing org names, QA issues, an HTML deck, a UI that looks AI-made or templated, tutoring | Domains | `references/<entry>.md` for: script, terraform-module-developer, gitops-pipeline-developer (CI), gitops-cd-developer, pre-commit-setup, skill-builder, information-architecture, architecture-audit, qa, interactive-deck-builder, ui-deslop, teacher-mode, deep-discovery, plan-interview, generic-by-design. Unsure which: `references/domains.md` |
+| A script or CLI (shell, Python, JS, TS, Go, Make), CI/CD, GitOps, Terraform, pre-commit, a skill, a plan or site map, refactor opportunities in a codebase, stress-testing an idea with no named options, grilling a plan, scrubbing org names, QA issues, an HTML deck, a UI that looks AI-made or templated, tutoring | Domains | `references/<entry>.md` for: script, terraform-module-developer, gitops-pipeline-developer (CI), gitops-cd-developer, pre-commit-setup, skill-builder, information-architecture, architecture-audit, qa, interactive-deck-builder, ui-deslop, teacher-mode, deep-discovery, plan-interview, generic-by-design. Unsure which: `references/domains.md` |
 | Diagram a system, workflow, sequence, or state machine | Diagram | A diagram skill if installed, else Mermaid with one main path; never claim it validated. |
 
 Every mode is on once this router loads; read a reference only when its
@@ -52,7 +52,8 @@ only. A typed command reads the Cut list and Pre-send check from
 `references/cut.md`, a copy the lint keeps identical.
 
 Per-project files live in the store, `~/.BLACK_IRIS_AGENTS/projects/<slug>/`,
-where `<slug>` is the project root path with `/` as `-`. The one command that
+where `<slug>` is the project root path with `/` as `-`. Paths a reference
+names (`references/`, `assets/`, scripts) are relative to this skill's folder. The one command that
 derives it is in memory.md. Nothing goes in `~/.claude` or `/tmp`.
 
 ## Persistence and the dial

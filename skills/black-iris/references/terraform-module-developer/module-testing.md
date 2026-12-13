@@ -2,7 +2,7 @@
 
 Two layers: peer `examples/<service>/<resource>/{basic,complete}/` calling
 `source = "../../../modules/<service>/<resource>"`, and `tests/*.tftest.hcl` (Terraform
-1.6+): `basic` (plan-only), `validation`, `integration` (apply in a sandbox).
+1.6+; `mock_provider` 1.7+): `basic` (plan-only), `validation`, `integration` (apply in a sandbox).
 
 ```hcl
 run "create_disabled" {
@@ -20,9 +20,13 @@ run "rejects_empty_name" {
   expect_failures = [var.<prefix>_name]
 }
 
+mock_provider "<provider>" {
+  alias = "fake"
+}
+
 run "mocked" {
   command   = plan
-  providers = { <provider> = mock_provider <provider> }
+  providers = { <provider> = <provider>.fake }
 }
 ```
 

@@ -52,7 +52,7 @@ state=$(cksum < "$ledger" 2>/dev/null | tr -d ' ')
 marker="${store}/tmp/gates-stop-${session}-${state}"
 mkdir -p "${store}/tmp" 2>/dev/null
 [ -f "$marker" ] && exit 0
-: > "$marker" 2>/dev/null
+touch "$marker" 2>/dev/null || exit 0
 
 printf 'Gate ledger has unmet gates: %s\n' "$unmet" >&2
 printf 'Ledger: %s\n' "$ledger" >&2

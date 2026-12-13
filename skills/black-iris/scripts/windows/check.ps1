@@ -15,7 +15,7 @@ function Section($text, $start, $end) {
 
 # Cut list 1, 9, 10 applied to our own prose and scripts. Regex escapes, so
 # this file never contains the characters it bans.
-Get-ChildItem -Recurse -Path $skill,(Join-Path $root 'hooks') -Include *.md,*.py,*.sh,*.ps1,*.json | ForEach-Object {
+Get-ChildItem -Recurse -File -Path (Split-Path $skill -Parent),(Join-Path $root 'hooks') | Where-Object { [IO.File]::ReadAllBytes($_.FullName) -notcontains 0 } | ForEach-Object {
   $rel = $_.FullName.Substring($root.Path.Length + 1); $i = 0
   foreach ($line in Get-Content $_.FullName -Encoding UTF8) {
     $i++

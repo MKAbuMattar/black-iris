@@ -11,11 +11,11 @@ Until it is pushed, use the local-path routes.
 
 What every route shares:
 
-- Invoke by name. `/black-iris` where slash skills exist, `$black-iris` in
+- Invoke by name. `/black-iris:black-iris` in Claude Code, `/black-iris` where slash skills exist, `$black-iris` in
   Codex, or ask for it in words. Shape, Build, and the Cut list stay on until
   "stop black-iris" or "normal mode".
 - Per-project files go to `~/.BLACK_IRIS_AGENTS/projects/<slug>/`. Nothing
-  is written into your repo or `~/.claude`.
+  is written into your repo; only the skill-only installer writes `~/.claude/skills`.
 - Always-on flag: `mkdir -p ~/.BLACK_IRIS_AGENTS && touch ~/.BLACK_IRIS_AGENTS/always-on`.
   Only the Claude Code plugin route reads it.
 
@@ -42,11 +42,12 @@ python3 skills/black-iris/scripts/universal/install.py --always-on   # also set 
 python3 skills/black-iris/scripts/universal/install.py --uninstall
 ```
 
-`scripts/linux/install.sh`, `scripts/mac/install.sh`, and
-`scripts/windows/install.ps1` do the same in each platform's shell.
+`skills/black-iris/scripts/linux/install.sh`, `.../mac/install.sh`, and
+`.../windows/install.ps1` do the same in each platform's shell.
 
 Verify: start a new session and type `/black-iris`, or run `claude plugin list`.
-Update: `claude plugin marketplace update black-iris`. Uninstall:
+Update: `claude plugin marketplace update black-iris` then
+`claude plugin update black-iris`. Uninstall:
 `claude plugin uninstall black-iris` then `claude plugin marketplace remove black-iris`.
 
 With the flag set and the plugin loaded, every session start, resume, clear,

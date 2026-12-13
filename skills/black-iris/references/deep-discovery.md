@@ -21,9 +21,8 @@ Mode: evaluation (existing proposal), exploration (build one from scratch), or c
 full run per option, 2-3 options; half a run each misses what a full one finds). If the topic
 is too vague, ask up to three questions first; flag unknowns as gaps, never invent facts.
 
-Ask in your own reasoning or a scratch file. Start with "What is the goal, and how do we get
-there?" and let each question follow the last answer. Cover, roughly in order: foundation,
-mechanics, stress testing, alternatives, feasibility, refinement.
+Each question follows the last answer. Cover foundation, mechanics, stress testing,
+alternatives, feasibility, and refinement.
 
 Stop when about ten concrete questions find nothing new and you have revisited the foundation
 answers with "is that actually true?"; the flaws worth the run usually sit in early

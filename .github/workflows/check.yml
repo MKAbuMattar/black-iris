@@ -40,7 +40,7 @@ jobs:
       - name: Manifests parse
         run: |
           for f in .claude-plugin/*.json .codex-plugin/*.json .agents/plugins/*.json hooks/hooks.json *.json; do
-            python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" && echo "ok $f"
+            python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f" || exit 1
           done
       - name: Hook dry run
         run: |
@@ -152,10 +152,8 @@ jobs:
         run: python skills/black-iris/scripts/universal/check.py
       - name: Tests
         run: |
-          python tests/test_hippodrome.py
-          python tests/test_siq.py
-          python tests/test_dabke.py
-          python tests/test_mizan.py
+          # pwsh keeps only the last exit code; check each one.
+          foreach ($t in 'hippodrome','siq','dabke','mizan') { python "tests/test_$t.py"; if ($LASTEXITCODE) { exit 1 } }
       - name: PowerShell lint
         run: pwsh skills/black-iris/scripts/windows/check.ps1
       - name: Installer dry run

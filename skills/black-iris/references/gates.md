@@ -43,7 +43,8 @@ join. Parallel parts claim their paths first and never share one.
 
 ## Met means exit 0 and a match
 
-Both. Evidence: date, exit code, matched token, or the smallest
+Both. Then tick the box (`- [ ]` to `- [x]`): the Stop hook and Dabke count
+only unticked boxes. Evidence: date, exit code, matched token, or the smallest
 non-sensitive fact for a manual gate. Never a log.
 `EVIDENCE: 2026-09-09 exit=0 matched "import verification passed"`
 

@@ -11,7 +11,7 @@ num()  { tr -d '[:space:]'; }   # BSD wc pads its output.
 # Every byte ASCII (Cut list 1 and 9), in the skill and in the hooks. In the C
 # locale a byte over 0x7F is neither printable nor space, on GNU and BSD grep.
 inc="--include=*.md --include=*.py --include=*.sh --include=*.ps1 --include=*.json"
-LC_ALL=C grep -rn $inc '[^[:print:][:space:]]' . ../../hooks && hit "non-ASCII byte present (Cut list 1 and 9)"
+LC_ALL=C grep -rnI '[^[:print:][:space:]]' .. ../../hooks && hit "non-ASCII byte present (Cut list 1 and 9)"
 grep -rnE $inc '^Co-[Aa]uthored-[Bb]y:' . ../../hooks && hit "AI trailer present (Cut list 10)"
 
 # Counts this skill asserts about itself.
@@ -76,10 +76,12 @@ done
 # Policy, from the unhobbling guidance: what a model reads states each rule
 # once at normal volume, carries no verification ritual, and only shrinks.
 # Code, `inline code`, "quoted text", and > quotes are exempt.
-policy=$(find .. ../../commands -name '*.md' | sort | while read -r f; do
+prose=$(find .. ../../commands -name '*.md' | sort | while read -r f; do
   awk -v f="$f" '/^[ \t]*```/{c=!c; next} c||/^[ \t]*>/{next}
     {l=$0; gsub(/`[^`]*`|"[^"]*"/, "", l); print f ":" NR ": " l}' "$f"
-done | grep -E '\b(MUST|NEVER|ALWAYS|CRITICAL|IMPORTANT|MANDATORY)\b|[Dd]ouble[- ]check|[Tt]hink step by step|[Rr]e-?read [a-z]+( [a-z]+)? before|[Tt]ake a deep breath' | cut -d: -f1,2)
+done)
+policy=$( { printf '%s\n' "$prose" | grep -E '\b(MUST|NEVER|ALWAYS|CRITICAL|IMPORTANT|MANDATORY)\b'
+  printf '%s\n' "$prose" | grep -iE 'double[- ]check|think step by step|re-?read [a-z]+( [a-z]+)? before|take a deep breath'; } | cut -d: -f1,2)
 for p in $policy; do hit "$p: booster or ritual (state the rule plainly, once)"; done
 total=$(find .. ../../commands -name '*.md' -exec cat {} + | wc -c)
 budget=$(head -1 scripts/budget)
@@ -101,7 +103,7 @@ h=../../hooks
 # python3 can be the Windows Store stub, which exists and exits 49.
 py=python3; for c in python3 python py; do "$c" -c 1 >/dev/null 2>&1 && { py=$c; break; }; done
 [ -f "$h/hooks.json" ] && { "$py" -c 'import json,sys;json.load(open(sys.argv[1]))' "$h/hooks.json" 2>/dev/null || hit "hooks.json is not valid JSON"; }
-[ -f "$h/reinject.sh" ] && { sh -n "$h/reinject.sh" || hit "reinject.sh has a syntax error"; }
+for f in "$h"/*.sh; do sh -n "$f" || hit "$(basename "$f") has a syntax error"; done
 
 [ "$fail" = 0 ] && echo clean
 exit "$fail"

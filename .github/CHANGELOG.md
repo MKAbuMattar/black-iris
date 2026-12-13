@@ -3,6 +3,28 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
+## Unreleased
+
+### Fixed
+
+- Gates and Dabke never said to tick a met gate's box, and both count only
+  unticked boxes, so a finished loop could run to its step budget. The rule
+  is stated now.
+- Hooks: a missing `dabke.py` or `siq.py` made Python exit 2, which the
+  hooks read as a deliberate block on every stop; an unwritable marker
+  directory crashed the gates and memory hooks. Both now exit 0.
+- Typed gates, memory, jerash, ship, and context commands listed only read
+  tools, though each writes files or runs commands.
+- Terraform: the `mock_provider` example was invalid HCL (needs 1.7+); the
+  configs are copied as `.terraform-docs.yml` and `.tflint.hcl`;
+  `setup-tooling.sh` answers `--help` instead of installing.
+- `dabke.py start fix 5 bugs --max 5` stored the brief as "fix bugs 5".
+- CI: Windows ignored three of four test results, and a broken manifest
+  could pass the parse step. The lints now syntax-check every hook, scan
+  every text file under `skills/` and `hooks/` for non-ASCII, and catch
+  mixed-case rituals in bash too.
+- Docs: install and update commands for Claude Code corrected.
+
 ## 1.19.1 - 2026-12-13
 
 ### Fixed

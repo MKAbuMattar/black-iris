@@ -45,7 +45,7 @@ Inside a phase: dependencies, then foundations, then risk-first.
   session. No "init the repo" task; the first slice that needs a tool installs it.
 - Name the outcome ("Sidebar collapses on mobile"), end with `_Reuses: X._`, `_Modifies: X._`,
   or `_New component._`.
-- `Blocked by` only when B cannot be built or verified without A; else "None, can start
+- `Depends on` only when B cannot be built or verified without A; else "None, can start
   immediately".
 - Each `PLAN.md` TODO gets Why, How, Impact, Effort; one you cannot write Why for is not ready.
 - Commands use the lockfile's package manager (`uv.lock` beats `requirements.txt`: `uv add
