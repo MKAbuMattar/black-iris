@@ -37,6 +37,17 @@ whether to upgrade.
 - Review and Factory: a verdict names the commit it read and covers only
   that commit.
 
+### Moved here
+
+- The `MKAbuMattar/skills` collection, with its history, under
+  `collection/`: 21 standalone skills for scripting, CI/CD, Terraform,
+  planning, and skill authoring. Install one with
+  `npx skills@latest add MKAbuMattar/black-iris --skill <name>`. Installing
+  black-iris loads none of them, so a session pays nothing for skills it
+  did not ask for. The collection's `humanizer` and `autodream` were not
+  carried over: black-iris Deslop and Memory do the same jobs, and two
+  skills firing on "humanize this" compete for the request.
+
 ## 1.17.0 - 2026-10-19
 
 ### Added

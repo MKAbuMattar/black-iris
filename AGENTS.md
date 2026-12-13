@@ -11,6 +11,11 @@ packaging.
 3. Invoke the skill on yourself. Its Shape, Build, and Cut list rules apply to
    every reply and every file you write here.
 
+`collection/` holds 21 standalone skills that install one at a time and are
+not part of the black-iris plugin, since every manifest loads `./skills`
+only. They follow `collection/AGENTS.md`, not the rules below; their gate is
+`bash collection/__SCRIPTS__/validate-all.sh`.
+
 ## Hard constraints
 
 - `SKILL.md` stays at or under 16,000 bytes, about 4,000 tokens, and no prose

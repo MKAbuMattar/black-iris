@@ -10,7 +10,7 @@ description: |
   overload, sparkle/emoji iconography, generic bento grids, cookie-cutter feature cards,
   fake depth via shadow stacking, hover-lift cards, colored left-border stripes, the
   universal fade-up entrance, centered-everything layouts, token/variant soup, and
-  default-font/default-palette syndrome. Not for prose (use humanizer for AI-sounding
+  default-font/default-palette syndrome. Not for prose (use black-iris deslop for AI-sounding
   text) and not for building a new design from scratch with no existing UI to audit.
 license: MIT
 compatibility: claude-code opencode

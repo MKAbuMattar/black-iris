@@ -8,7 +8,7 @@ A collection of **standalone Agent Skills** following the [agentskills.io](https
 specification. Each top-level directory is one self-contained skill, installable on its own:
 
 ```bash
-npx skills@latest add MKAbuMattar/skills/<skill-name>
+npx skills@latest add MKAbuMattar/black-iris --skill <skill-name>
 ```
 
 There is **no build, no stack, no runtime**. A skill is a `SKILL.md` (YAML frontmatter +
@@ -39,13 +39,13 @@ being asked; it changes how every skill installs.
 
 ## The skills
 
-23 skills. Scripting: `linux-` `python-` `javascript-` `typescript-` `golang-`
+21 skills. Scripting: `linux-` `python-` `javascript-` `typescript-` `golang-`
 `makefile-script-developer`. Authoring: `skill-builder` · `generic-by-design`. Planning:
 `information-architecture` · `deep-discovery` · `plan-interview` · `architecture-audit`.
 CI/CD: `gitops-pipeline-developer` · `gitops-cd-developer`. IaC:
 `terraform-module-developer`. Hygiene: `pre-commit-setup`. QA: `qa`. Presentations:
-`interactive-deck-builder`. Editing: `humanizer` (prose) · `ui-deslop` (visual design).
-Memory: `autodream`. Teaching: `teacher-mode`. Data: `xquik-x-data` (third-party service).
+`interactive-deck-builder`. Editing: `ui-deslop` (visual design; prose is black-iris
+Deslop). Memory lives in black-iris. Teaching: `teacher-mode`. Data: `xquik-x-data` (third-party service).
 
 ## Frontmatter contract
 

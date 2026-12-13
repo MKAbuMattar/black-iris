@@ -6,7 +6,7 @@
 # bundled shell script. This is the single source of truth shared by the
 # pre-commit hook and CI, so the two can never drift apart.
 #
-# Validating all 23 skills takes well under a second, which is why this makes
+# Validating every skill takes well under a second, which is why this makes
 # no attempt to work out which skills a commit touched. Whole-repo is cheaper
 # than the bookkeeping needed to avoid it.
 #
