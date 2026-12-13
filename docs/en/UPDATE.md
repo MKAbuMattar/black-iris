@@ -101,8 +101,8 @@ cp -R skills/black-iris ~/.config/zed/skills/     # Zed
 ```
 
 Copy the whole folder every time. The references live beside `SKILL.md`, and a
-copy that takes only `SKILL.md` leaves eight modes pointing at files that are
-not there.
+copy that takes only `SKILL.md` leaves 15 modes and every domain entry pointing
+at files that are not there.
 
 ## Snippet-only routes
 

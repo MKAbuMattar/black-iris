@@ -11,6 +11,13 @@ packaging.
 3. Invoke the skill on yourself. Its Shape, Build, and Cut list rules apply to
    every reply and every file you write here.
 
+Domain entries cover work no mode does. Each one is laid out like a mode:
+`references/<entry>.md` with a `## When` section, deeper notes in
+`references/<entry>/`, templates in `assets/<entry>/`, scripts in `<entry>/`
+at the skill root, and the same three command files. The router reaches
+them through one row and `references/domains.md`, so the byte budget pays
+for one line; the lint treats a reference named in `domains.md` as routed.
+
 ## Hard constraints
 
 - `SKILL.md` stays at or under 16,000 bytes, about 4,000 tokens, and no prose
@@ -48,7 +55,14 @@ python3 skills/black-iris/scripts/universal/check.py   # lint, exit 0 or fail
 bash skills/black-iris/scripts/linux/check.sh          # same checks in bash
 ```
 
-Both must print `clean`. If you changed a count the lint asserts (Shape 10,
+Both must print `clean`. The lints also enforce the unhobbling guidance as
+policy on every `.md` under `skills/` and `commands/`: no all-caps booster
+(MUST, NEVER, CRITICAL and the like) and no verification ritual ("double-check",
+"think step by step") outside code, backticks, double quotes, or a `>` quote,
+which is how a catalog names a bad phrase. Their total bytes stay under
+`skills/black-iris/scripts/budget`; when you cut, lower that number to the new
+total in the same commit. Never raise it: a rule that needs more words
+replaces weaker ones. If you changed a count the lint asserts (Shape 10,
 Build 5, Cut list 10, 15 ideate frames), update the assertion in all three
 check scripts: `universal/check.py`, `linux/check.sh`, `windows/check.ps1`.
 

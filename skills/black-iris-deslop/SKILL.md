@@ -9,17 +9,13 @@ metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/
 
 # black-iris: Deslop
 
-One mode of black-iris, without loading the other modes.
-
 1. Read `../black-iris/references/deslop.md` and follow it for this request.
-2. Apply the Cut list and the Pre-send check from `../black-iris/SKILL.md` to
-   everything you write, including commits and comments.
-3. Read nothing else from black-iris unless that reference points at it.
+2. Apply the Cut list and Pre-send check from `../black-iris/SKILL.md` to
+   everything you write. Read nothing else from black-iris unless that
+   reference points at it.
 
-Paths are relative to this skill's folder. If `../black-iris/` is missing,
-this folder was installed alone: say so in one line and point the user at
-the whole set, which `npx skills add MKAbuMattar/black-iris` or the plugin
-installs together.
+If `../black-iris/` is missing, this folder was installed alone: say so in
+one line; `npx skills add MKAbuMattar/black-iris` installs the whole set.
 
 Text after the command is the input for this mode. With no input, ask for it
 in one line.

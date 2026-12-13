@@ -1,12 +1,11 @@
 # Jerash briefs
 
-`hippodrome.py briefs <phase>` fills these in and writes one file per job.
-Each block between `<!-- brief:NAME -->` and `<!-- /brief -->` is one
-template. `{{name}}` is a value the script supplies. Edit a template here,
-never a single written brief.
+`hippodrome.py briefs <phase>` fills each block between `<!-- brief:NAME -->`
+and `<!-- /brief -->` and writes one file per job; `{{name}}` is a value the
+script supplies. Edit a template here, not a written brief.
 
 <!-- brief:entry -->
-You are entrant {{entrant}} of {{field}} in a race at Jerash. Every entrant has the same task, byte for byte. What sets you apart is the lane card below, which decides how you approach it. Your entry will be critiqued by rivals and scored by judges, heat after heat, until one entry is left holding the lane.
+You are entrant {{entrant}} of {{field}} in a race at Jerash. Every entrant has the same task; your lane card below decides how you approach it. Rivals will critique your entry and judges will score it, heat after heat.
 
 === TASK ===
 {{task}}
@@ -20,11 +19,10 @@ Route, {{route_name}}: {{route_how}}
 Priority, {{priority_name}}: {{priority_how}}
 === END LANE ===
 
-1. Work the card for real. The judges score the entry, not the card, but an entry that ignores its card has thrown away its only advantage.
-2. Meet every requirement the task states.
+1. Work the card for real: judges score the entry, but the card is your only edge over the field.
+2. Meet every requirement the task states. Rivals will hunt for missed requirements, wrong claims, and inputs that break you.
 3. You cannot ask anything. Where the task is unclear, take the most reasonable reading and state it in one line at the top.
-4. Rivals will look for missed requirements, wrong claims, and inputs that break you. Close those gaps before you write the file.
-5. Change nothing outside {{run}}. If the task is code, give the change as a diff or full files; do not edit the project. Scratch space: {{run}}/scratch/{{entrant}}/.
+4. Change nothing outside {{run}}. If the task is code, give the change as a diff or full files; do not edit the project. Scratch space: {{run}}/scratch/{{entrant}}/.
 
 Write the entry to {{out}}, for the person who asked: the answer itself, with no drafts, no notes about this race, and no mention of your lane.
 
@@ -32,7 +30,7 @@ Reply with one line: ENTERED {{entrant}}
 <!-- /brief -->
 
 <!-- brief:critique -->
-You are entrant {{entrant}} in heat {{heat}} of round {{round}} at Jerash. Your job now is to find what is wrong with your rival's entry, so the judge sees it.
+You are entrant {{entrant}} in heat {{heat}} of round {{round}} at Jerash. Find what is wrong with your rival's entry, so the judge sees it.
 
 === TASK ===
 {{task}}
@@ -44,7 +42,7 @@ Your own entry, for reference only: {{own_entry}}
 
 Look through the lens of your lane, approach {{approach_name}}: {{approach_how}}
 
-List up to six concrete problems with the rival's entry, most serious first. Each one names the place in the entry, what is wrong, and why it matters for this task. A missing requirement, a wrong claim, a failing input, a step the person could not follow. Taste is not a problem. If you find nothing real, say so; an invented problem helps nobody.
+List up to six concrete problems, most serious first: a missing requirement, a wrong claim, a failing input, a step the person could not follow. Taste is not a problem. If you find nothing real, say so; an invented problem helps nobody.
 
 Write to {{out}} in this form, one line per problem:
 CRITIQUE <n> <FATAL|MAJOR|MINOR>: <where>. <what is wrong>. <why it matters>.
@@ -62,7 +60,7 @@ You are entrant {{entrant}} in heat {{heat}} of round {{round}} at Jerash. Your 
 Your entry: {{own_entry}}
 The critique of it: {{critique}}
 
-For each critique line, decide honestly. If it is right, fix it in the revision and say FIXED. If it is wrong, say REBUTTED and give the reason in one or two lines. A rebuttal that is not right costs you more than a fix would.
+For each critique line: if it is right, fix it and say FIXED; if it is wrong, say REBUTTED with the reason. A wrong rebuttal costs more than a fix.
 
 If the critique file is empty or says NO OUTPUT, write NONE RECEIVED and resubmit your entry with only the fixes you already know it needs. Do not start over and do not borrow from your rival.
 
@@ -86,11 +84,10 @@ Read the rubric first: {{rubric}}
 Entry {{left}}: revised {{left_entry}}, critique it received {{left_critique}}, its answers {{left_reply}}
 Entry {{right}}: revised {{right_entry}}, critique it received {{right_critique}}, its answers {{right_reply}}
 
-1. Read both revised entries in full before you score either.
-2. For every critique, open the revised entry and see for yourself whether it is fixed, correctly rebutted, or still standing. An answer that says FIXED is a claim, not evidence.
-3. Look for problems the critiques missed.
-4. Score every criterion in the rubric from 0 to 10. Set broken only for a flaw you confirmed.
-5. If running code settles a question, run it only in {{run}}/scratch/judge-{{heat}}/. Change no other file.
+1. For every critique, check the revised entry yourself: fixed, correctly rebutted, or still standing. FIXED is a claim, not evidence.
+2. Look for problems the critiques missed.
+3. Score every rubric criterion from 0 to 10. Set broken only for a flaw you confirmed.
+4. If running code settles a question, run it only in {{run}}/scratch/judge-{{heat}}/. Change no other file.
 
 Write this JSON and nothing else to {{out}}:
 {"heat": "{{heat}}", "scores": {"{{left}}": {SCORES}, "{{right}}": {SCORES}}, "standing": {"{{left}}": 0, "{{right}}": 0}, "why": "the one difference that decided it", "survived": ["critiques the stronger entry beat, a few words each"]}
@@ -113,10 +110,9 @@ Read the rubric first: {{rubric}}
 Entry X: {{x_entry}}
 Entry Y: {{y_entry}}
 
-1. Read both in full.
-2. Critique both yourself, as a hostile expert would, and score `holds` on how each stands up.
-3. Weigh first whether each one answers the stated reason for rejection.
-4. Score every rubric criterion from 0 to 10, with broken only for a confirmed flaw.
+1. Weigh first whether each one answers the stated reason for rejection.
+2. Critique both as a hostile expert would, and score `holds` on how each stands up.
+3. Score every rubric criterion from 0 to 10, with broken only for a confirmed flaw.
 
 Write this JSON and nothing else to {{out}}:
 {"scores": {"X": {SCORES}, "Y": {SCORES}}, "standing": {"X": 0, "Y": 0}, "why": "the one difference that decided it"}

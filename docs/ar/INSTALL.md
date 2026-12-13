@@ -49,9 +49,14 @@ python3 skills/black-iris/scripts/universal/install.py --uninstall
 التحديث: `claude plugin marketplace update black-iris`. الإزالة:
 `claude plugin uninstall black-iris` ثم `claude plugin marketplace remove black-iris`.
 
-مع تفعيل العلَم وتحميل الإضافة، يُعاد حقن جسم المهارة والمراجع التسعة
-و`MEMORY.md` الخاص بالمشروع عند كل بداية جلسة واستئناف ومسح وضغط، نحو 1700 سطر. من دون الإضافة لا يفعل العلَم
-شيئاً.
+مع تفعيل العلَم وتحميل الإضافة، يُعاد حقن جسم المهارة
+و`MEMORY.md` الخاص بالمشروع عند كل بداية جلسة واستئناف ومسح وضغط، نحو 15 كيلوبايت.
+المراجع لا تُحقن؛ يقرأ النموذج المرجع الذي يسمّيه النمط حين يعمل. من دون الإضافة
+لا يفعل العلَم شيئاً.
+
+تأتي الإضافة بأربعة خطافات توقف أخرى، كلها متوقفة حتى تشغّلها: Gates وMemory
+وSiq وDabke. طريقة تشغيل كل منها في
+[الدليل الإنجليزي](../en/INSTALL.md#optional-refuse-a-stop-while-gates-are-unmet).
 
 Claude for IDE (إضافتا VS Code وJetBrains) يشغّل Claude Code نفسه في الخلفية
 ويقرأ `~/.claude/skills` وقائمة الإضافات نفسها. أي مسار أعلاه يغطيه؛ افتح

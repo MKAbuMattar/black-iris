@@ -120,6 +120,19 @@ jobs:
       - name: Runner syntax
         run: bash -n evals/run.sh
 
+  scripts-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Every bundled script and template parses
+        run: |
+          C=skills/black-iris
+          find "$C" -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          find "$C" -name '*.py' -print0 | xargs -0 -n1 python3 -m py_compile
+          find "$C" \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
+
   release-ready:
     runs-on: ubuntu-latest
     steps:

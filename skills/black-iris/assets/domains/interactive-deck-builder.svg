@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">black-iris interactive-deck-builder</title>
+  <rect width="256" height="256" rx="56" fill="#D9A36A"/>
+  <g transform="translate(128 123) scale(0.8000) translate(-128.0 -131.0)"><rect x="38" y="48" width="180" height="128" rx="16" fill="none" stroke="#2B2233" stroke-width="20"/><rect x="118" y="184" width="20" height="28" fill="#2B2233"/><rect x="80" y="206" width="96" height="18" rx="9" fill="#2B2233"/><path fill="#2B2233" d="M96 112 A42 42 0 0 1 160.0 112.0 A42 42 0 0 1 96 112 Z"/></g>
+</svg>

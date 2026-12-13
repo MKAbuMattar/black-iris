@@ -1,0 +1,9 @@
+description = "black-iris script: write or harden a script or small CLI; first word picks the language"
+prompt = """
+Use the black-iris-script skill from this extension for the request below. It
+loads references/script.md from the black-iris skill; follow that entry, and
+apply the black-iris Cut list and Pre-send check to everything you write.
+With no task in the request or the conversation, ask for it in one line.
+
+Request: {{args}}
+"""

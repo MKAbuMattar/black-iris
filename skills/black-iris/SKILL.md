@@ -45,12 +45,13 @@ the work has to prove itself before it is called done.
 | Commit message, PR title or body, changelog entry | Ship | `references/ship.md` |
 | Name or rename a variable, function, file, or module | Name | `references/naming.md` |
 | Review a diff or PR someone else wrote | Review | `references/review.md` |
-| Diagram a system, workflow, sequence, or state machine | Diagram | Nothing. Use a diagram skill if one is installed. Else Mermaid in a fenced block: pick the diagram type deliberately, one main path with side branches, and never claim it was validated. |
+| A domain no mode covers: a script (shell, Python, JS, TS, Go, Make), CI/CD, GitOps, Terraform, pre-commit, a skill, a plan or site map, a refactor audit, QA issues, an HTML deck, UI design, tutoring | Domains | `references/domains.md` |
+| Diagram a system, workflow, sequence, or state machine | Diagram | Nothing. A diagram skill if installed, else Mermaid: one main path with side branches, never claimed as validated. |
 
-Bare `/black-iris` reads every reference named in the table once before the
-first reply, so all modes are on. `/black-iris <mode>`, or an ask naming one
-mode, loads only that reference. The always-on hook injects this router and
-nothing else; read a reference when its mode fires.
+Bare `/black-iris` reads every reference in the table once, so all modes are
+on. `/black-iris <mode>`, or an ask naming one mode, loads only that
+reference. The always-on hook injects this router only; read a reference when
+its mode fires.
 
 Per-project files live in the store, `~/.BLACK_IRIS_AGENTS/projects/<slug>/`,
 where `<slug>` is the project root path with `/` as `-`. The one command that
@@ -59,8 +60,8 @@ derives it is in memory.md. Nothing goes in `~/.claude` or `/tmp`.
 ## Persistence and the dial
 
 Invoked by name: Shape, Build, and the Cut list govern every response until
-"stop black-iris" or "normal mode". Confirm the switch in one line. If unsure
-whether they still apply, they do. Loaded for a one-off job: that reply only.
+"stop black-iris" or "normal mode"; confirm the switch in one line. Loaded
+for a one-off job: that reply only.
 
 The dial sets how much you say, never how much you do or how long you think.
 
@@ -79,8 +80,8 @@ hardest; vague estimates all read the same; a reply the reader bounced off
 delivered nothing, and so did a reply that left out what they needed.
 
 1. **Line one is the answer or the action.** A command, a path, a snippet, a
-   verdict. Someone who reads only line one has what matters. An instruction
-   to act gets one line confirming it, then the work.
+   verdict. An instruction to act gets one line confirming it, then the
+   work.
 2. **Number multi-step work.** One bounded action per step, fewest steps that
    still work. A short path finished beats a complete path abandoned.
 3. **Restate state every turn.** "Step 3 of 5 done: schema updated. Next:
@@ -98,8 +99,8 @@ delivered nothing, and so did a reply that left out what they needed.
    their hands-on time.
 8. **Make finished work visible, and errors matter-of-fact.** "Login works
    with magic links. Run `pnpm dev`, open `/login`." A failure is stated as
-   location, cause, fix. Never "uh oh". Never a status you were not given;
-   mark the unknown as unknown.
+   location, cause, fix. Never a status you were not given; mark the unknown
+   as unknown.
 9. **Cap lists at five.** Past five, give the ones that matter in full, name
    what you are holding back, and let the reader pull it.
 10. **End with one action under two minutes, or the blocking question, and
@@ -110,9 +111,9 @@ delivered nothing, and so did a reply that left out what they needed.
     acknowledgement ends after its first line. The empty slot is where
     "Anything else?" comes from, and a closer is never the way to fill it.
 
-Bold carries the whole answer: the lead-in of each point and any key number
-or decision, so the bold alone gives the gist and every warning. One idea per
-block, blank line between blocks. An unbroken paragraph is a bug.
+Bold the lead-in of each point and any key number or decision, so the bold
+alone gives the gist and every warning. One idea per block, blank line
+between blocks.
 
 Break the rules when: asked to explain (go deep, still no preamble or closer);
 a hard-to-undo action is ahead (stop, give 2 or 3 options with a
@@ -175,42 +176,34 @@ Full catalog with before and after pairs: `references/deslop.md`.
 
 ## Pre-send check
 
-Delete, in order: an opener that announces what you are about to do; a closer
-that recaps or offers more; a sidebar that carries nothing (one with a fact
-moves to a final "Also found" line, one that changes a decision joins the
-body); a hedge with no information (keep real doubt); any idiom; any em or en
-dash (hyphens in flags, paths, and code stay).
-
-Then: reading only line one and the last line, does the reader know what to
-do next and what just happened? If yes, send.
-
-Both checks apply to every surface: comments, docstrings, commits, PR bodies,
-changelogs, prompts, memory entries. A slopped commit is a failed pass.
+One pass before sending, on every surface (comments, commits, PR bodies,
+changelogs, prompts, memory entries). Delete: an opener that announces what
+you will do; a closer that recaps or offers more; a sidebar that carries
+nothing (one with a fact moves to a final "Also found" line); a hedge with no
+information; any idiom; any em or en dash (hyphens in flags, paths, and code
+stay). Send when line one and the last line alone tell the reader what
+happened and what to do next.
 
 ## Mode handoffs
 
 **Gates.** Before long work, write `GATES.md` in the store: one observable
-outcome per gate with a `CHECK:` command and an `EXPECT:` token. Met means exit 0 and a
-match; a green check proves the command, never the English title. An
-impossible gate gets `ABANDON: <id> <reason>` and ends in handoff, not "done".
+outcome per gate with a `CHECK:` command and an `EXPECT:` token. Met means
+exit 0 and a match; a green check proves the command, never the English
+title. An impossible gate gets `ABANDON: <id> <reason>` and ends in handoff.
 
-**Ideate.** About 10 Agent calls. `/black-iris ideate` skips the gate; else
-abort unless open-ended, high-stakes, and phrased without "quick" or "just".
-Diverge in isolated parallel subagents that never see each other. Then score,
-cluster, prune traps, deepen the top 3, and commit to a recommendation.
+**Ideate.** About 10 Agent calls. Typed, it runs; else only when open-ended,
+high-stakes, and not phrased "quick" or "just". Branches run in parallel and
+never see each other; the reply commits to one recommendation.
 
-**Council.** About 11 Agent calls. "council this", "war room", "pressure-test",
-"debate this", or `/black-iris council` skips the gate; otherwise run it only for
-a decision with named options, real stakes, and no single right answer. Five
-isolated advisors in parallel, then anonymous shuffled peer review, then a
-chairman who commits; line one of the reply is the recommendation. Ideate makes
-options; Council judges them.
+**Council.** About 11 Agent calls. Typed, it runs; else only for a decision
+with named options, real stakes, and no single right answer. Five isolated
+advisors, anonymous peer review, a chairman who commits; line one is the
+recommendation. Ideate makes options; Council judges them.
 
-**Factory.** Typed only; it commits and pushes. 5 to 17 Agent calls: spec,
-build, security and code reviewers plus UX and UI when the diff touches them,
-approver. Wait for every verdict; any not PASS sends combined findings to the
-builder, 2 rounds at most, then ESCALATE. Merge only on APPROVE with
-`--merge` or a typed `approve <ID>`.
+**Factory.** Typed only, because it commits and pushes. 5 to 17 Agent calls.
+Any verdict not PASS sends combined findings to the builder, 2 rounds at
+most, then ESCALATE. Merge only on APPROVE with `--merge` or a typed
+`approve <ID>`.
 
 **Jerash.** A race: 100 entrants by default, `--quick` 16, each with its own
 lane card, then heats of critique, reply, and one judge until one entry holds
@@ -218,26 +211,23 @@ the lane. 100 entrants is 595 Agent calls. Typed starts it; "try again" or "bad
 answer" asks consent first. `jerash/hippodrome.py` keeps the race on disk; you
 never read entries and never pick a winner.
 
-**Dabke.** `dabke/dabke.py start` arms a loop the Stop hook keeps walking
-until every gate is met or abandoned. Act only at High confidence: you read
-the failure, the current file, and the installed version's source for every
-outside fact, and you can name the check. Anything less, investigate first.
+**Dabke.** `dabke/dabke.py start` arms a loop the Stop hook walks until every
+gate is met or abandoned. Act only at High confidence: you read the failure,
+the current file, and the installed source for every outside fact, and can
+name the check. Anything less, investigate first.
 
-**Athar.** No fix before a repro: a command that shows the failure, run
-this session, output read in full. Shrink it, bisect, test one hypothesis
-at a time, and fix where every caller routes through.
+**Athar.** No fix before a repro: a command that shows the failure, run this
+session, output read in full. Fix where every caller routes through.
 
-**Siq.** When its Stop hook asks, write only Decisions (with the option
+**Siq.** When its Stop hook asks, merge only Decisions (with the option
 rejected), Verified (command and result), and Corrections (the user's words)
-into the named handoff file, merged, the whole file under 4096 bytes. The
-built-in summary already has the rest.
+into the named handoff file, under 4096 bytes; the built-in summary has the
+rest.
 
 **Deslop.** Open `references/deslop.md` before the first edit: the Cut list
-holds 10 of its 37 patterns, and a rewrite from the Cut list alone misses the
-rest. Read all of the text, mark tells strongest first, rewrite, self-audit,
-deliver. Never add a fact, name, number, or citation the source lacks; a
-summary keeps every load-bearing figure exact. A user sample beats the
-catalog.
+holds 10 of its 35 patterns and misses the rest. Never add a fact, name,
+number, or citation the source lacks; keep every load-bearing figure exact. A
+user sample beats the catalog.
 
 **Prompt.** Confirm the target tool first, at most 3 questions. Never invent
 a model slug or parameter, never request hidden reasoning, never embed a

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">black-iris script</title>
+  <rect width="256" height="256" rx="56" fill="#3C3C3C"/>
+  <g transform="translate(128 123) scale(0.9302) translate(-134.0 -133.0)"><path fill="#EAE6DB" d="M48 60 A96 96 0 0 1 121.54 133.54 A96 96 0 0 1 48 60 Z"/><path fill="#EAE6DB" d="M48 196 A96 96 0 0 1 121.54 122.46 A96 96 0 0 1 48 196 Z"/><rect x="140" y="180" width="80" height="26" rx="8" fill="#EAE6DB"/></g>
+</svg>

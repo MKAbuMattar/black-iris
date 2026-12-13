@@ -84,11 +84,16 @@ if not cap or f"{cap.group(1)} bytes" not in (SKILL / "references/siq.md").read_
     hit("siq cap in siq.py and references/siq.md disagree")
 
 named = set(re.findall(r"`references/([a-z-]+\.md)`", skill))
+# Domain entries route through references/domains.md, one hop from the
+# router; they count as routed exactly like a mode the table names.
+hub = SKILL / "references/domains.md"
+if hub.is_file():
+    named |= set(re.findall(r"`references/([a-z-]+\.md)`", hub.read_text(encoding="utf-8")))
 on_disk = {p.name for p in (SKILL / "references").glob("*.md")}
 for f in sorted(named - on_disk):
     hit(f"SKILL.md points at missing references/{f}")
 for f in sorted(on_disk - named):
-    hit(f"references/{f} exists but SKILL.md never points at it")
+    hit(f"references/{f} exists but neither SKILL.md nor domains.md points at it")
 
 # Mode commands: one skills/black-iris-<mode>/ per routed reference, so
 # /black-iris:black-iris-<mode> exists for every mode, and each one points at a
@@ -109,8 +114,48 @@ for d in mode_dirs:
         pointed.add(f)
         if f not in on_disk:
             hit(f"{d.name}/SKILL.md points at missing references/{f}")
-for f in sorted((named - {"evals.md"}) - pointed):
+for f in sorted((named - {"evals.md", "domains.md"}) - pointed):
     hit(f"references/{f} is routed but has no skills/black-iris-<mode>/ command")
+
+# Each skills/black-iris-<x>/ has its Claude Code and Gemini copies, and no
+# copy outlives its folder.
+cmd = ROOT / "commands"
+kinds = {d.name[len("black-iris-"):] for d in mode_dirs}
+for k in sorted(kinds):
+    for c in (f"{k}.md", f"black-iris-{k}.toml"):
+        if not (cmd / c).is_file():
+            hit(f"skills/black-iris-{k}/ has no commands/{c}")
+for c in sorted(cmd.glob("*")):
+    k = c.name.removeprefix("black-iris-").rsplit(".", 1)[0]
+    if k not in kinds and k != "black-iris":
+        hit(f"commands/{c.name} has no skills/black-iris-{k}/")
+
+# Policy, from the unhobbling guidance: what a model reads states each rule
+# once at normal volume, carries no verification ritual, and only shrinks.
+# Code, `inline code`, "quoted text", and > quotes are exempt: that is how a
+# catalog names the bad phrase without using it.
+BOOST = re.compile(r"\b(MUST|NEVER|ALWAYS|CRITICAL|IMPORTANT|MANDATORY)\b")
+RITUAL = re.compile(r"double[- ]check|think step by step|re-?read \w+(?: \w+)? before"
+                    r"|take a deep breath", re.I)
+docs = sorted([*SKILL.parent.rglob("*.md"), *cmd.glob("*.md")])
+total = 0
+for f in docs:
+    text = f.read_text(encoding="utf-8")
+    total += len(text.encode())
+    fence = False
+    for i, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence or line.lstrip().startswith(">"):
+            continue
+        prose = re.sub(r"`[^`]*`|\"[^\"]*\"", "", line)
+        m = BOOST.search(prose) or RITUAL.search(prose)
+        if m:
+            hit(f"{f.relative_to(ROOT)}:{i}: '{m.group(0)}' (state the rule plainly, once)")
+budget = int((SKILL / "scripts/budget").read_text().split()[0])
+if total > budget:
+    hit(f"model-facing markdown is {total} bytes, over the {budget} budget in scripts/budget")
 
 hooks = ROOT / "hooks/hooks.json"
 if hooks.exists():

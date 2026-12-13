@@ -18,7 +18,7 @@ as the notes.
    routes wait for the users who file issues; `INSTALL.md` cites each agent's
    own docs, not a test.
    Partly done, against an isolated `HOME` rather than a clean machine. The
-   skill-only route installs, lands all ten references, sets the flag, yields
+   skill-only route installs, lands every reference (ten at the time), sets the flag, yields
    an 11,392 byte hook payload, and uninstalls cleanly, with the real home
    identical before and after. The Codex route pulls the published repo into
    `.agents/skills/black-iris`, references and scripts intact, `SKILL.md`
@@ -37,7 +37,7 @@ Goal: retire "no benchmark is claimed" with numbers a skeptic can check.
 1. **Run the eval.** A smoke test of 8 cases ran on 2026-09-11 and is written
    up in `evals/RESULTS.md`. It found one real defect, a closing offer on an
    acknowledgement, and no number worth publishing. The real run is still open:
-   `evals/cases.jsonl` has 66, `evals/rubric.md` says what the judge may see,
+   `evals/cases.jsonl` has 127, `evals/rubric.md` says what the judge may see,
    `evals/run.sh` collects one condition. What is left is the run itself, with
    a judge from a different model family and a randomized order. Two things
    gate it: no judge from another family is available here, and `run.sh`

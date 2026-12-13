@@ -38,8 +38,10 @@ cap=$(sed -n 's/^CAP = \([0-9]*\).*/\1/p' siq/siq.py)
 for f in $(grep -oE '`references/[a-z-]+\.md`' SKILL.md | sed 's#`references/##; s#`##' | sort -u); do
   [ -f "references/$f" ] || hit "SKILL.md points at missing references/$f"
 done
+# Domain entries route through references/domains.md and count as routed.
+routers="SKILL.md"; [ -f references/domains.md ] && routers="SKILL.md references/domains.md"
 for f in references/*.md; do
-  grep -q "\`references/$(basename "$f")\`" SKILL.md || hit "$f exists but SKILL.md never points at it"
+  grep -q "\`references/$(basename "$f")\`" $routers || hit "$f exists but neither SKILL.md nor domains.md points at it"
 done
 
 # Mode commands: every routed reference has a skills/black-iris-<mode>/ folder
@@ -53,10 +55,35 @@ for d in ../black-iris-*/; do
     [ -f "references/$f" ] || hit "$n/SKILL.md points at missing references/$f"
   done
 done
-for f in $(grep -oE '`references/[a-z-]+\.md`' SKILL.md | sed 's#`references/##; s#`##' | sort -u); do
-  [ "$f" = evals.md ] && continue
+for f in $(cat $routers | grep -oE '`references/[a-z-]+\.md`' | sed 's#`references/##; s#`##' | sort -u); do
+  case $f in evals.md|domains.md) continue ;; esac
   grep -lq "\`\.\./black-iris/references/$f\`" ../black-iris-*/SKILL.md 2>/dev/null || hit "references/$f is routed but has no skills/black-iris-<mode>/ command"
 done
+
+# Each skills/black-iris-<x>/ has its Claude Code and Gemini copies, and no
+# copy outlives its folder.
+for d in ../black-iris-*/; do
+  k=$(basename "$d"); k=${k#black-iris-}
+  for c in "$k.md" "black-iris-$k.toml"; do
+    [ -f "../../commands/$c" ] || hit "skills/black-iris-$k/ has no commands/$c"
+  done
+done
+for c in ../../commands/*; do
+  k=$(basename "$c"); k=${k#black-iris-}; k=${k%.*}
+  [ "$k" = black-iris ] || [ -d "../black-iris-$k" ] || hit "commands/$(basename "$c") has no skills/black-iris-$k/"
+done
+
+# Policy, from the unhobbling guidance: what a model reads states each rule
+# once at normal volume, carries no verification ritual, and only shrinks.
+# Code, `inline code`, "quoted text", and > quotes are exempt.
+policy=$(find .. ../../commands -name '*.md' | sort | while read -r f; do
+  awk -v f="$f" '/^[ \t]*```/{c=!c; next} c||/^[ \t]*>/{next}
+    {l=$0; gsub(/`[^`]*`|"[^"]*"/, "", l); print f ":" NR ": " l}' "$f"
+done | grep -E '\b(MUST|NEVER|ALWAYS|CRITICAL|IMPORTANT|MANDATORY)\b|[Dd]ouble[- ]check|[Tt]hink step by step|[Rr]e-?read [a-z]+( [a-z]+)? before|[Tt]ake a deep breath' | cut -d: -f1,2)
+for p in $policy; do hit "$p: booster or ritual (state the rule plainly, once)"; done
+total=$(find .. ../../commands -name '*.md' -exec cat {} + | wc -c)
+budget=$(head -1 scripts/budget)
+[ "$total" -le "$budget" ] || hit "model-facing markdown is $total bytes, over the $budget budget in scripts/budget"
 
 # Hook files parse.
 h=../../hooks

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">black-iris information-architecture</title>
+  <rect width="256" height="256" rx="56" fill="#B9875E"/>
+  <g transform="translate(128 123) scale(0.8333) translate(-128.0 -128.0)"><rect x="96" y="36" width="64" height="44" rx="10" fill="#2B2233"/><rect x="118" y="78" width="20" height="40" fill="#2B2233"/><rect x="44" y="110" width="168" height="20" rx="10" fill="#2B2233"/><path fill="#2B2233" d="M54 124 A64 64 0 0 1 54.0 220.0 A64 64 0 0 1 54 124 Z"/><path fill="#2B2233" d="M128 124 A64 64 0 0 1 128.0 220.0 A64 64 0 0 1 128 124 Z"/><path fill="#2B2233" d="M202 124 A64 64 0 0 1 202.0 220.0 A64 64 0 0 1 202 124 Z"/></g>
+</svg>
