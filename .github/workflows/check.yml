@@ -4,6 +4,16 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The main ruleset requires these job names by exact string: lint (both
+# runners), windows, evals, release-ready. Renaming one leaves main
+# unmergeable with no error, so change the ruleset in the same breath.
 jobs:
   lint:
     strategy:
@@ -12,7 +22,9 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - name: Python lint
         run: python3 skills/black-iris/scripts/universal/check.py
       - name: Jerash race state
@@ -100,7 +112,9 @@ jobs:
   evals:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - name: Eval cases parse, ids are unique, coverage is reported
         run: python3 evals/cases.py stats
       - name: Runner syntax
@@ -109,14 +123,18 @@ jobs:
   release-ready:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - name: Manifests agree, changelog has the section, release gate covers them
         run: python3 .github/scripts/release-ready.py
 
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - name: Python lint
         run: python skills/black-iris/scripts/universal/check.py
       - name: Tests
