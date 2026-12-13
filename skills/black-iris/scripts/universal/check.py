@@ -114,7 +114,7 @@ for d in mode_dirs:
         pointed.add(f)
         if f not in on_disk:
             hit(f"{d.name}/SKILL.md points at missing references/{f}")
-for f in sorted((named - {"evals.md", "domains.md"}) - pointed):
+for f in sorted((named - {"evals.md", "domains.md", "cut.md"}) - pointed):
     hit(f"references/{f} is routed but has no skills/black-iris-<mode>/ command")
 
 # Each skills/black-iris-<x>/ has its Claude Code and Gemini copies, and no
@@ -156,6 +156,14 @@ for f in docs:
 budget = int((SKILL / "scripts/budget").read_text().split()[0])
 if total > budget:
     hit(f"model-facing markdown is {total} bytes, over the {budget} budget in scripts/budget")
+
+# references/cut.md is the Cut list and Pre-send check for typed commands, so
+# they need not load the whole router. It must match SKILL.md byte for byte.
+cut = SKILL / "references/cut.md"
+if cut.is_file():
+    sec = skill[skill.index("## Cut list"):skill.index("## Mode handoffs")].rstrip("\n") + "\n"
+    if not cut.read_text(encoding="utf-8").endswith(sec):
+        hit("references/cut.md has drifted from the Cut list and Pre-send check in SKILL.md")
 
 hooks = ROOT / "hooks/hooks.json"
 if hooks.exists():

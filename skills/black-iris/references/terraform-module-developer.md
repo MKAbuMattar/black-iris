@@ -6,98 +6,94 @@ Create, review, or refactor a Terraform (1.3+) or OpenTofu (1.6+) module for any
 or wire terraform-docs, tflint, scanners, and module tests around it. Not for running
 plan/apply against live infrastructure, Helm charts, or CI pipelines.
 
-One module shape for every provider: 4 root files (`main.tf`, `variables.tf`, `outputs.tf`,
-`versions.tf`), the same 4 under `wrappers/`, and a `README.md` whose tables terraform-docs
-injects. A consumer who has used one module can use any of them, and the validator can
-check the shape. When the repo already has a different but consistent shape, follow the
-repo and say where it departs from this one; mixing the two is worse than either.
-
-```
-modules/<service>/<resource>/
-+-- main.tf            # resource "..." "this", count = var.<prefix>_create ? 1 : 0
-+-- variables.tf       # all vars prefixed <prefix>_, heredoc descriptions
-+-- outputs.tf         # try/element/concat for every output
-+-- versions.tf        # required_version + required_providers (>= lower bound)
-+-- README.md          # static intro + BEGIN_TF_DOCS / END_TF_DOCS markers
-+-- tests/             # optional *.tftest.hcl; the validator ignores it
-+-- wrappers/
-    +-- main.tf        # module "wrapper" { for_each = var.items, ... }
-    +-- variables.tf   # typed `defaults` + `items` only
-    +-- outputs.tf     # output "wrapper" { value = module.wrapper }
-    +-- versions.tf    # identical to root
-```
-
-Repo-root tooling, set up once: `.terraform-docs.yml`, `.tflint.hcl`, the pre-commit
-fragment (templates in `assets/terraform-module-developer/templates/configs/`). Working
-examples live in a peer tree, `examples/<service>/<resource>/basic/`.
+Shape: `modules/<service>/<resource>/` with `main.tf`, `variables.tf`, `outputs.tf`,
+`versions.tf`, the same four under `wrappers/`, and a `README.md` with terraform-docs
+markers; optional `tests/`. Examples in a peer `examples/<service>/<resource>/basic/`.
+A repo with a different consistent shape: follow it and say where it departs.
 
 ## Workflow
 
-1. Ask the provider and version if unclear. The prefix is `<service>_<resource>`, hyphens
-   as underscores (`vpc_subnet`).
-2. Scaffold: `bash terraform-module-developer/scaffold-module.sh <service> <resource>
-   <provider> <provider-version>`. It fills `assets/terraform-module-developer/templates/terraform/*.tmpl`
-   and refuses to overwrite a module.
-3. Read the resource's Terraform Registry page; capture every argument, nested block, and
-   exported attribute. Variable descriptions mirror the registry wording.
-4. Fill the files with `references/terraform-module-developer/module-anatomy.md`; provider
-   quirks in `references/terraform-module-developer/provider-conventions.md`.
-5. Docs, scanning, tests as asked: `references/terraform-module-developer/readme-and-terraform-docs.md`,
-   `references/terraform-module-developer/security-scanning.md`,
-   `references/terraform-module-developer/module-testing.md`.
+1. Ask provider and version if unclear. Prefix is `<service>_<resource>`, hyphens as
+   underscores (`vpc_subnet`).
+2. `bash terraform-module-developer/scaffold-module.sh <service> <resource> <provider>
+   <provider-version>` fills `assets/terraform-module-developer/templates/terraform/*.tmpl`
+   and refuses to overwrite. Repo-root configs (`terraform-docs.yml`, `tflint.hcl`,
+   `pre-commit-fragment.yaml`) are in `assets/terraform-module-developer/templates/configs/`;
    `terraform-module-developer/setup-tooling.sh` installs the tools.
-6. Done check, from the module directory and again from `wrappers/` (a separate root, so a
-   typo there is invisible from the module root):
+3. Read the resource's Registry page: every argument, nested block, exported attribute.
+   Descriptions mirror registry wording.
+4. Tests if asked: `references/terraform-module-developer/module-testing.md`.
+5. Done check, from the module dir and again from `wrappers/` (a separate root):
    `terraform fmt -recursive && terraform init -backend=false && terraform validate`, then
    `bash terraform-module-developer/validate-module.sh <module-path>` at 100% (14 checks),
-   then `terraform-docs -c .terraform-docs.yml <module-path>` fills the tables. If the same
-   check still fails after three rounds of fixes, stop and show the user the error.
+   then `terraform-docs -c .terraform-docs.yml <module-path>`. Same check failing after
+   three fix rounds: stop and show the error.
 
-Worked examples: `assets/terraform-module-developer/examples/{simple-module,dynamic-blocks,multi-block,module-test}.md`.
+Worked example: `assets/terraform-module-developer/examples/storage-bucket.md`.
 
-## Conventions and why
+## Conventions
 
-Reviewing a module means checking it against this list.
+- Every variable prefixed, wrappers too. Order: `_create` (bool, true), `_region`
+  (null), `_name`, required, optional, `_tags` (`map(string)`, `{}`), `_timeouts`,
+  dynamic-block vars. Heredoc descriptions starting
+  `(Required|Optional, <Type>[, ForceNew])`; block vars list every field.
+- `count = var.<prefix>_create ? 1 : 0` first, resource labelled `"this"`; `for_each` only
+  in wrappers.
+- Outputs: `try(element(concat(<res>.this.*.<attr>, [<default>]), 0), <fallback>)` with
+  default/fallback `""`, `[]`, `{}`, `null`, `0`, `false` by type; survives `count = 0`,
+  nulls, and attributes missing on the lower-bound provider. Description ends
+  `Type: <Type>`. At least `_id`, `_name`, `_region` plus the canonical id (`_arn`,
+  `_self_link`, `_urn`) and anything consumers wire on.
+- No `any` types anywhere: `list(object({...}))` with `optional()`. An optional object
+  field without `optional()` rejects input that omits it.
+- One `_timeouts` object of `optional(string)`, default `{}`; defaults inline:
+  `try(var.<prefix>_timeouts.create, "10m")` (update 10m, delete 3m).
+- `data` and `locals` fold into `main.tf` (extra files break the 9-file count). Take IDs
+  as inputs; `data` only for what the consumer cannot know.
+- `>=` provider lower bound (validator rejects `~>`): oldest version with every field
+  used, ideally 6+ months old.
+- Region `null`; scope IDs (`enterprise_project_id`, `compartment_id`) optional. No
+  `provider` blocks. Secrets `sensitive = true`. Tags merge a `Name` tag.
+- Validation blocks for strict value lists. Required strings the provider rejects as
+  `""` get no default or `null`.
+- Wrappers: `module "wrapper" { source = "../", for_each = var.items }`, each arg
+  `try(each.value.X, var.defaults.X, <type fallback>)`. Variables are exactly `defaults =
+  object({...})` and `items = map(object({...}))`, same fields, all `optional`, both
+  `default = {}`; complex root types mirrored verbatim in one outer `optional(...)`.
+  Output is `output "wrapper" { value = module.wrapper }`. Keep wrappers even when unused.
 
-- **Prefix every variable** (`vpc_subnet_name`, not `name`): consumers compose many
-  modules, and unprefixed names collide. Wrapper fields use the same prefixed names.
-- **`count = var.<prefix>_create ? 1 : 0`** first in the resource, labelled `"this"`;
-  `for_each` only at the wrapper layer. Terraform rejects both on one resource.
-- **Outputs use `try(element(concat(<res>.this.*.<attr>, [<default>]), 0), <fallback>)`**,
-  which survives `count = 0`, null attributes, and attributes missing on the lower-bound
-  provider version. A direct `.this.id` breaks when the resource is disabled.
-- **No `list(any)` / `map(any)` / `type = any`**, wrappers included. Use
-  `list(object({...}))` with `optional()`, so a typo or wrong type fails at plan time
-  instead of being silently ignored.
-- **One `<prefix>_timeouts` object**, not three timeout variables.
-- **`data` and `locals` fold into `main.tf`**; extra root `.tf` files break the 9-file count.
-- **Take IDs as inputs, not `data` lookups**: a `data` block that picks "the right" subnet
-  hides a decision that is the consumer's. Keep `data` for what the consumer cannot know
-  (current account ID, tenant, latest image by filter).
-- **Provider versions use a `>=` lower bound**, not `~>`; the validator rejects `~>`.
-- **Region defaults to `null`** and account-scoping fields (`enterprise_project_id`,
-  `compartment_id`) stay optional, so the provider-level config wins and no author's
-  environment leaks into a reusable module.
-- **Tags merge a `Name` tag** from `<prefix>_name` into consumer tags.
-- **Modules never declare `provider` blocks**, only `required_providers`; the consumer
-  configures providers.
-- **Secret inputs and outputs set `sensitive = true`.**
-- **terraform-docs owns the tables** between the markers (`mode: inject`); one
-  `.terraform-docs.yml` at the repo root. Hand-written tables go stale.
-- **Keep `wrappers/` even with no batch use today**; the validator counts it.
+## Providers
+
+Mirror provider names: AWS `tags`/`region` (output `_arn`; EBS takes
+`availability_zone`); Azure `location`, required `_resource_group_name`; GCP `labels`
+(GCP `tags` are firewall tags), output `_self_link`; HuaweiCloud optional
+`enterprise_project_id`, some tags are `{key, value}` lists; OCI `freeform_tags` +
+`defined_tags` (`map(any)` allowed), required `_compartment_id`; DigitalOcean tags are
+`list(string)`: `concat(var.<prefix>_tags, ["Name:${var.<prefix>_name}"])`; Cloudflare no
+tags, required `_zone_id` or `_account_id`; Kubernetes/Helm labels in `metadata`.
+Multi-provider: prefer two modules, else `_aws_enabled`-style counts and `coalesce` outputs.
+
+## Docs and scanning
+
+- `.terraform-docs.yml` at repo root: `output.mode: inject` (`replace` wipes the static
+  README), `sort.by: required`. README needs `<!-- BEGIN_TF_DOCS -->` /
+  `<!-- END_TF_DOCS -->` or terraform-docs appends or no-ops. It does not render
+  `source = "../"`, so wrappers go undocumented. Hook: `terraform-docs-go` v0.19.0; CI:
+  `terraform-docs/gh-actions@v1`.
+- tflint: `tflint --init` after editing `.tflint.hcl`, then `tflint --recursive`;
+  pre-commit arg `--args=--config=__GIT_WORKING_DIR__/.tflint.hcl`. Rulesets exist only
+  for aws, azurerm, google.
+- tfsec is merging into trivy: `trivy config --severity HIGH,CRITICAL modules/`; no
+  upstream hook, use `repo: local`. checkov for compliance:
+  `checkov -d modules/ --framework terraform`. One scanner in pre-commit, the other in CI.
+- Fix every `CRITICAL`; `HIGH` fixed or ignored inline with a reason
+  (`# tfsec:ignore:AWS017 # <reason>`). CI keeps `soft_fail: false`.
 
 ## Gotchas
 
-- **Dynamic blocks need `iterator = <name>_cfg`.** Without it the block name shadows the
-  variable and `rules.value` is ambiguous.
-- **`for_each = var.x != null ? var.x : []` is the wrong guard**; use
-  `can(length(var.x)) ? var.x : []`.
-- **Every new or renamed root variable needs two wrapper edits**: a field in both typed
-  objects in `wrappers/variables.tf` and a `try()` line in `wrappers/main.tf`. Missing the
-  first rejects the field; missing the second makes it unreachable. Neither fails
-  `validate`. Then rerun terraform-docs.
-- **Provider field names differ** (`region` vs `location`, `tags` vs `labels`, DigitalOcean
-  tags are `list(string)`); mirror the provider, don't normalize.
-- **`terraform test` with `command = apply` creates real resources**; keep it to a
-  sandbox account, gated in CI, and use `mock_provider` for plan-only tests on PRs.
-- **README markers missing** means terraform-docs appends or no-ops instead of injecting.
+- Dynamic blocks need `iterator = <name>_cfg`; guard with
+  `can(length(var.x)) ? var.x : []`, not `!= null`. A single optional object is `[var.x]`.
+- A new or renamed root variable needs two wrapper edits: a field in both objects in
+  `wrappers/variables.tf` and a `try()` line in `wrappers/main.tf`. Neither fails
+  `validate`.
+- `terraform test` with `command = apply` creates real resources.

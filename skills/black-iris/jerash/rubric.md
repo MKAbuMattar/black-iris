@@ -1,8 +1,7 @@
 # Jerash rubric
 
-Every heat's judge scores both entries against this page, 0 to 10 per
-criterion. `hippodrome.py` reads the weights from the table, totals them, and
-advances the higher; change a weight here and the script follows.
+Score both entries 0 to 10 per criterion. `hippodrome.py` reads the weights
+from the table, totals them, and advances the higher.
 
 ## Criteria
 
@@ -22,24 +21,24 @@ Total: sum of score times weight, divided by 10, so 0 to 100.
 - **4**: one real problem the person would trip over.
 - **1**: wrong at the root on this criterion.
 
-Score each criterion on its own. For `holds`, a right critique left
-unanswered, a wrong rebuttal, and a fix that broke something new cost the
-same. With no critique in the heat, score `holds` on problems you found.
+Score each criterion on its own. For `holds`, an unanswered right critique,
+a wrong rebuttal, and a fix that broke something cost the same; with no
+critique, score it on problems you found.
 
 ## Broken
 
 `broken` is only for a confirmed flaw that makes the entry unusable: code
 that cannot run, a false central claim, a broken hard limit, or an answer to
-a different question. A broken entry loses to any unbroken one whatever the
-totals; two broken entries go by totals.
+a different question. A broken entry loses to any unbroken one; two broken
+entries go by totals.
 
 ## Ties
 
-No heat is drawn. Equal totals go to fewer critiques still standing, then
-higher `sound`, then the run's seeded coin, which the script records.
+Equal totals go to fewer critiques still standing, then higher `sound`, then
+the run's seeded coin.
 
 ## Not rewarded
 
 - Length: of two entries that meet the task, the shorter wins.
-- Claims about quality: "this robust solution" is not evidence.
-- The method: the judge never sees the lane cards and does not guess them.
+- Claims about quality.
+- The method: never guess the lane cards.

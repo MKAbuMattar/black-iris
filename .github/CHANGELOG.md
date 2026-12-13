@@ -3,6 +3,27 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
+## Unreleased
+
+### Changed
+
+- The skill's markdown is 80% smaller than 1.17 (1.14 MB to 226 KB), and
+  the router is 13 KB. On a 38-case live run against 1.18.1 with the same
+  settings, every case routed correctly, the median case ran 14% faster on
+  13% fewer tokens, and the run cost 23% less; plain asks that route to a
+  domain entry used 40% fewer tokens.
+- Plain asks reach a domain entry in one hop: the router names every entry
+  file, so the model no longer searches and reads `domains.md` first.
+- Typed commands read the Cut list from `references/cut.md` (1.7 KB)
+  instead of the whole router. The lint fails if that copy drifts.
+- The description names the domain entries, so a plain "write a Terraform
+  module" triggers the skill without typing a command.
+
+### Fixed
+
+- A refactor-audit ask and an AI-looking-UI ask now open their entries;
+  they used to land in Build and Deslop and skip them.
+
 ## 1.18.1 - 2026-12-13
 
 ### Fixed
