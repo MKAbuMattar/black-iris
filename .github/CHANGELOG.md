@@ -5,8 +5,35 @@ whether to upgrade.
 
 ## Unreleased
 
+### Added
+
+- Gates: a check the work itself changed is not evidence. Run it against
+  the pre-change version too, or mark the gate manual.
+- Review and Factory: a verdict names the commit it read and covers only
+  that commit.
+- Domains: 15 entries for work no mode covers, taken from the
+  MKAbuMattar/skills repo with its history. The router sends a matching ask
+  through one row, and each entry has a typed command. `/black-iris:script
+  go ...` writes a script in any of six languages; the first word picks the
+  language. The six language skills became that one entry. Also there:
+  CI pipelines, GitOps delivery, Terraform modules, pre-commit hooks, skill
+  authoring, product planning, idea stress-tests, plan interviews, refactor
+  audits, QA issue filing, HTML decks, UI design cleanup, and tutoring.
+- Every domain file is ASCII now, and the lint covers it; 1,506 em
+  dashes would have pulled the writing toward the tell the Cut list bans.
+
 ### Changed
 
+- The skill's markdown is 64% smaller (1.14 MB to 410 KB), so every mode and
+  domain entry costs fewer tokens when it loads. Notes that restated what a
+  current model does anyway are gone; the non-obvious facts folded into one
+  file per entry.
+- Verification rituals are gone everywhere, not only in Gates and Prompt.
+  Each mode and entry keeps one final check against concrete criteria with a
+  retry limit, and rules use normal wording with their reason.
+- deep-discovery stops when new questions stop finding issues instead of
+  running a fixed 100. Entries that overlap a mode now name it: diff review
+  goes to Review, prose to Deslop, decisions to Council.
 - Less ceremony, same checks. Following the "unhobbling agent harnesses"
   guidance, Gates no longer asks for four review passes over finished work:
   build it, then run the ledger once. Factory runs security and code review
@@ -29,29 +56,6 @@ whether to upgrade.
 - CI runs with a read-only token, cancels superseded pull request runs, and
   pins `actions/checkout` to a commit. The bug report form asks for the
   black-iris version and lists every mode.
-
-### Added
-
-- Gates: a check the work itself changed is not evidence. Run it against
-  the pre-change version too, or mark the gate manual.
-- Review and Factory: a verdict names the commit it read and covers only
-  that commit.
-
-### Added
-
-- Domains: 15 entries for work no mode covers, taken from the
-  MKAbuMattar/skills repo with its history. The router sends a matching ask
-  through one row, and each entry has a typed command. `/black-iris:script
-  go ...` writes a script in any of six languages; the first word picks the
-  language. The six language skills became that one entry. Also there:
-  CI pipelines, GitOps delivery, Terraform modules, pre-commit hooks, skill
-  authoring, product planning, idea stress-tests, plan interviews, refactor
-  audits, QA issue filing, HTML decks, UI design cleanup, and tutoring.
-- Every domain file is ASCII now, and the lint covers it; 1,506 em
-  dashes would have pulled the writing toward the tell the Cut list bans.
-
-### Changed
-
 - The lints now fail an all-caps booster or a verification ritual in any
   skill file, and fail if the skill's markdown grows past a byte budget that
   only goes down. They also check that every typed command has its Claude
@@ -59,6 +63,12 @@ whether to upgrade.
 - `evals/run.sh` loads no user plugins in any arm, so another plugin's hooks
   cannot leak into the baseline, and the treatment keeps its tool limit. A new
   `oneliner` arm tests whether one sentence of instruction matches the skill.
+
+### Fixed
+
+- The deck template's per-slide full-screen button did nothing: the script
+  and stylesheet used different class names. It now works, and Esc exits.
+- The Python script template returned 4 for an unexpected error; it is 1.
 
 ### Removed
 
