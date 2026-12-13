@@ -29,7 +29,7 @@ the work has to prove itself before it is called done.
 | The ask | Mode | Read |
 |---|---|---|
 | Always on: every response | Shape | Nothing. Rules are inline. |
-| Writing or changing code | Build | Nothing. Rules are inline. |
+| Writing or changing code | Build | Nothing. Rules are inline. A Domains ask below also reads its entry. |
 | "deslop", "humanize", "de-AI", clean or audit text | Deslop | `references/deslop.md` |
 | Long or multi-part task, "gates", "do not stop until done", work that came back half-done | Gates | `references/gates.md` |
 | "ideate", "brainstorm", an open design or architecture question with no canonical answer | Ideate | `references/ideate.md` |
@@ -45,7 +45,7 @@ the work has to prove itself before it is called done.
 | Commit message, PR title or body, changelog entry | Ship | `references/ship.md` |
 | Name or rename a variable, function, file, or module | Name | `references/naming.md` |
 | Review a diff or PR someone else wrote | Review | `references/review.md` |
-| A domain no mode covers: a script (shell, Python, JS, TS, Go, Make), CI/CD, GitOps, Terraform, pre-commit, a skill, a plan or site map, a refactor audit, QA issues, an HTML deck, UI design, tutoring | Domains | `references/domains.md` |
+| A script or CLI (shell, Python, JS, TS, Go, Make), CI/CD, GitOps, Terraform, pre-commit, a skill, a plan or site map, a refactor audit, QA issues, an HTML deck, UI design cleanup, tutoring | Domains | `references/domains.md`, then the one entry it names; a script goes straight to `references/script.md` |
 | Diagram a system, workflow, sequence, or state machine | Diagram | Nothing. A diagram skill if installed, else Mermaid: one main path with side branches, never claimed as validated. |
 
 Bare `/black-iris` reads every reference in the table once, so all modes are
