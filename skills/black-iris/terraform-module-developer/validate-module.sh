@@ -52,7 +52,7 @@ mark_pass "module path exists"
 
 # 2. File count
 # tests/ and what `terraform init` writes (.terraform/, .terraform.lock.hcl) are
-# not part of the 9-file shape. tests/ holds *.tftest.hcl (references/terraform-module-developer/module-testing.md) and is not part of the 9-file shape.
+# not part of the 9-file shape.
 file_count="$(find "$MODULE" -maxdepth 2 \( -path "$MODULE/tests" -o -name '.terraform*' \) -prune -o -type f -print | wc -l | tr -d ' ')"
 if [[ "$file_count" -eq 9 ]]; then
   mark_pass "file count = 9"
