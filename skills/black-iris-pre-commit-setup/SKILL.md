@@ -4,7 +4,7 @@ description: Set up pre-commit hooks for a repository. black-iris domain entry, 
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/pre-commit-setup.svg}
 ---
 
 # black-iris: pre-commit-setup

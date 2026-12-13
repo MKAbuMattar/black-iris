@@ -1,306 +1,204 @@
-// presentation.js, slide controller for the interactive deck framework.
-//
-// THIS FILE IS THE FRAMEWORK ONLY. It provides:
-//   - slide navigation (<- / -> / Space / Home / End / overview grid)
-//   - build-step framework (`[data-build]` progressive reveals, `.highlight-lines`)
-//   - scene activation (calls `activateScene(name, color)` on the active slide)
-//   - overlays: help (`?`), notes panel (`S`), overview (`O`), demo modal (`D`)
-//   - browser fullscreen toggle (`F`)
-//
-// PER-SCENE UI WIRING (slider events, button clicks, stat tile updates) is
-// authored per deck. See `references/interactive-deck-builder/scene-wiring.md` for the integration
-// contract. Add per-scene wiring at the bottom of this file under the
-// "PER-DECK WIRING" section.
+// Deck runtime: navigation, reveal steps, overview, notes, presenter window.
+// scenes.js loads on demand, so the deck still runs if three.js cannot load.
 
-import { activateScene, setActiveAccent, resetActiveScene } from "./scenes.js";
+const $ = (sel) => document.querySelector(sel);
+const root = document.documentElement;
+const stage = $(".stage");
+const slides = [...document.querySelectorAll(".slide")];
+const presenterView = new URLSearchParams(location.search).get("view") === "presenter";
+const channel = "BroadcastChannel" in window ? new BroadcastChannel("deck:" + location.pathname) : null;
 
-// --- DOM references --------------------------------------------------
+let at = -1;
+let step = 0;
+let engine = null;
 
-const slides = Array.from(document.querySelectorAll(".slide"));
-const sectionLabel = document.getElementById("section-label");
-const slideCounter = document.getElementById("slide-counter");
-const progressFill = document.getElementById("progress-fill");
-const notesPanel = document.getElementById("notes-panel");
-const helpOverlay = document.getElementById("help-overlay");
-const overviewGrid = document.getElementById("overview-grid");
-const demoOverlay = document.getElementById("demo-overlay");
+import("./scenes.js")
+  .then((mod) => {
+    engine = mod;
+    engine.show(slides[at]);
+  })
+  .catch((err) => console.warn("scenes off:", err.message));
 
-// --- State -----------------------------------------------------------
+const title = (s) => (s.querySelector("h1, h2, .statement")?.textContent || "Slide").replace(/\s+/g, " ").trim();
+const notesOf = (s) => s.querySelector(".notes")?.innerHTML || "<p>No notes for this slide.</p>";
 
-const state = {
-  index: 0,
-  buildStep: 0,
-  notesOpen: false,
-  helpOpen: false,
-  overviewOpen: false,
-  demoOpen: false,
+// Code blocks with data-lines="1|2-3|5": wrap each line, parse the groups once.
+for (const pre of document.querySelectorAll("pre[data-lines]")) {
+  const code = pre.querySelector("code") || pre;
+  code.innerHTML = code.innerHTML
+    .replace(/\n$/, "")
+    .split("\n")
+    .map((line) => `<span class="ln">${line || " "}</span>`)
+    .join("\n");
+  pre.groups = pre.dataset.lines.split("|").map((g) => {
+    const [a, b = a] = g.split("-").map(Number);
+    return [a, b];
+  });
+}
+
+function stepsIn(s) {
+  return s.querySelectorAll("[data-step]").length + (s.querySelector("pre[data-lines]")?.groups.length || 0);
+}
+
+function paint(s, k) {
+  const items = s.querySelectorAll("[data-step]");
+  items.forEach((el, i) => el.classList.toggle("is-shown", i < k));
+  const pre = s.querySelector("pre[data-lines]");
+  if (!pre) return;
+  const g = k - items.length;
+  const [a, b] = pre.groups[g - 1] || [0, -1];
+  pre.classList.toggle("is-stepping", g > 0);
+  pre.querySelectorAll(".ln").forEach((ln, i) => ln.classList.toggle("is-hot", i + 1 >= a && i + 1 <= b));
+  s.querySelectorAll(".code-notes li").forEach((li, i) => {
+    li.classList.toggle("is-shown", i < g);
+    li.classList.toggle("is-hot", i === g - 1);
+  });
+}
+
+function go(i, k = 0, tell = true) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  if (i !== at) {
+    const old = slides[at];
+    if (old) {
+      old.classList.remove("is-current");
+      old.inert = true;
+      collapse(old);
+    }
+    at = i;
+    const s = slides[at];
+    s.classList.add("is-current");
+    s.inert = false;
+    root.dataset.color = s.dataset.color || "teal";
+    $(".chrome-section").textContent = s.dataset.section || "";
+    $(".chrome-count").textContent = `${at + 1} / ${slides.length}`;
+    stage.style.setProperty("--progress", (at + 1) / slides.length);
+    $("#live").textContent = `Slide ${at + 1} of ${slides.length}: ${title(s)}`;
+    $("#drawer").innerHTML = notesOf(s);
+    history.replaceState(null, "", "#" + (at + 1));
+    engine?.show(s);
+    if (presenterView) {
+      $("#presenter-notes").innerHTML = notesOf(s);
+      $("#next").replaceChildren(slides[at + 1] ? thumb(slides[at + 1]) : "End of deck");
+    }
+  }
+  step = Math.max(0, Math.min(stepsIn(slides[at]), k));
+  paint(slides[at], step);
+  if (tell) channel?.postMessage({ i: at, k: step });
+}
+
+const next = () => (step < stepsIn(slides[at]) ? go(at, step + 1) : go(at + 1));
+const prev = () => (step > 0 ? go(at, step - 1) : at > 0 && go(at - 1, stepsIn(slides[at - 1])));
+
+// A slide clone in a size container. The stage's cqw units make it scale itself.
+function thumb(s) {
+  const box = document.createElement("div");
+  box.className = "thumb";
+  const copy = s.cloneNode(true);
+  copy.classList.remove("is-current", "is-expanded");
+  copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+  copy.querySelector(".notes")?.remove();
+  copy.inert = true;
+  box.append(copy);
+  return box;
+}
+
+function overview() {
+  const dlg = $("#overview");
+  const grid = dlg.querySelector(".grid");
+  if (!grid.children.length) {
+    slides.forEach((s, i) => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "tile";
+      tile.append(thumb(s), `${i + 1}. ${title(s)}`);
+      tile.onclick = () => {
+        dlg.close();
+        go(i);
+      };
+      grid.append(tile);
+    });
+  }
+  [...grid.children].forEach((t, i) => (i === at ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current")));
+  dlg.showModal();
+  grid.children[at].focus();
+}
+
+function toggleDialog(id) {
+  const dlg = $(id);
+  dlg.open ? dlg.close() : dlg.showModal();
+}
+
+function expand() {
+  const s = slides[at];
+  if (!s.querySelector("[data-scene-host]")) return;
+  const on = s.classList.toggle("is-expanded");
+  s.querySelectorAll("[data-expand]").forEach((b) => b.setAttribute("aria-pressed", on));
+}
+
+function collapse(s) {
+  s.classList.remove("is-expanded");
+  s.querySelectorAll("[data-expand]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+}
+
+const keys = {
+  ArrowRight: next,
+  ArrowDown: next,
+  PageDown: next,
+  " ": next,
+  ArrowLeft: prev,
+  ArrowUp: prev,
+  PageUp: prev,
+  Home: () => go(0),
+  End: () => go(slides.length - 1),
+  Escape: () => collapse(slides[at]),
+  o: overview,
+  s: () => ($("#drawer").hidden = !$("#drawer").hidden),
+  p: () => window.open(`${location.pathname}?view=presenter#${at + 1}`, "deck-presenter", "popup,width=1280,height=800"),
+  e: expand,
+  r: () => engine?.reset(),
+  d: () => toggleDialog("#demo"),
+  b: () => stage.classList.toggle("is-blank"),
+  f: () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()),
+  "?": () => toggleDialog("#help"),
 };
 
-// --- Build-step framework --------------------------------------------
-//
-// A slide can have `[data-build]` children that reveal one-at-a-time on ->,
-// and `.highlight-lines` code blocks that highlight the next line on ->.
-// Both are exhausted before -> advances to the next slide.
-
-function getBuildCount(slideEl) {
-  const buildItems = slideEl.querySelectorAll("[data-build]").length;
-  const highlightLines = slideEl.querySelectorAll(
-    ".highlight-lines .hl-line",
-  ).length;
-  return buildItems + highlightLines;
-}
-
-function applyBuildStep(slide, step) {
-  // Reveal data-build items up to step `step` (1-indexed).
-  const buildItems = Array.from(slide.querySelectorAll("[data-build]"));
-  buildItems.forEach((el, i) => {
-    el.classList.toggle("revealed", i < step);
-  });
-
-  // Highlight code lines up to step (after build items are exhausted).
-  const linesPerSlide = slide.querySelectorAll(".highlight-lines .hl-line");
-  const remaining = step - buildItems.length;
-  linesPerSlide.forEach((el, i) => {
-    el.classList.toggle("active", i < remaining);
-  });
-}
-
-function prepareCodeLines() {
-  // Wrap each line in a code block with `.highlight-lines` in a span.
-  document.querySelectorAll(".highlight-lines code").forEach((codeEl) => {
-    if (codeEl.dataset.prepared) return;
-    const lines = codeEl.innerHTML.split("\n");
-    codeEl.innerHTML = lines
-      .map((ln) => `<span class="hl-line">${ln}</span>`)
-      .join("\n");
-    codeEl.dataset.prepared = "1";
-  });
-}
-
-// --- Slide rendering -------------------------------------------------
-
-function showSlide(idx) {
-  state.index = Math.max(0, Math.min(slides.length - 1, idx));
-  state.buildStep = 0;
-
-  slides.forEach((s, i) => {
-    s.classList.toggle("active", i === state.index);
-  });
-
-  const slide = slides[state.index];
-  applyBuildStep(slide, 0);
-
-  // Section label + slide counter
-  sectionLabel.textContent = slide.dataset.section || "";
-  slideCounter.textContent = `${state.index + 1} / ${slides.length}`;
-
-  // Progress bar
-  const pct = ((state.index + 1) / slides.length) * 100;
-  progressFill.style.width = `${pct}%`;
-
-  // Section accent color -> CSS custom property + scene
-  const colorKey = slide.dataset.color || "teal";
-  document.documentElement.style.setProperty(
-    "--accent",
-    `var(--accent-${colorKey})`,
-  );
-
-  // Activate the slide's scene (or none)
-  const sceneName = slide.dataset.scene;
-  if (sceneName) {
-    activateScene(sceneName, colorKey);
-  } else {
-    setActiveAccent(colorKey);
-  }
-
-  // Speaker notes
-  const notes = slide.querySelector("aside.notes");
-  notesPanel.innerHTML = notes ? notes.innerHTML : "";
-
-  exitFullscreenScenes();
-}
-
-function next() {
-  const slide = slides[state.index];
-  const buildCount = getBuildCount(slide);
-  if (state.buildStep < buildCount) {
-    state.buildStep++;
-    applyBuildStep(slide, state.buildStep);
-    return;
-  }
-  showSlide(state.index + 1);
-}
-
-function prev() {
-  const slide = slides[state.index];
-  if (state.buildStep > 0) {
-    state.buildStep--;
-    applyBuildStep(slide, state.buildStep);
-    return;
-  }
-  showSlide(state.index - 1);
-}
-
-// --- Overlays --------------------------------------------------------
-
-function toggleHelp() {
-  state.helpOpen = !state.helpOpen;
-  helpOverlay.classList.toggle("open", state.helpOpen);
-}
-
-function toggleNotes() {
-  state.notesOpen = !state.notesOpen;
-  notesPanel.classList.toggle("open", state.notesOpen);
-}
-
-function toggleOverview() {
-  state.overviewOpen = !state.overviewOpen;
-  overviewGrid.classList.toggle("open", state.overviewOpen);
-  if (state.overviewOpen) renderOverview();
-}
-
-function toggleDemo() {
-  state.demoOpen = !state.demoOpen;
-  if (demoOverlay) demoOverlay.classList.toggle("open", state.demoOpen);
-}
-
-function toggleFullscreen() {
-  if (document.fullscreenElement) {
-    document.exitFullscreen();
-  } else {
-    document.documentElement.requestFullscreen();
-  }
-}
-
-function renderOverview() {
-  overviewGrid.innerHTML = "";
-  slides.forEach((s, i) => {
-    const tile = document.createElement("button");
-    tile.className = "overview-tile";
-    tile.dataset.color = s.dataset.color || "teal";
-    const heading = s.querySelector("h1, h2, h3");
-    tile.innerHTML = `
-      <span class="overview-num">${i + 1}</span>
-      <span class="overview-title">${heading ? heading.textContent : "(slide)"}</span>
-    `;
-    tile.addEventListener("click", () => {
-      toggleOverview();
-      showSlide(i);
-    });
-    overviewGrid.appendChild(tile);
-  });
-}
-
-// --- Keyboard --------------------------------------------------------
-
-function onKey(ev) {
-  // If any overlay is open, dismiss it on any key (except modifiers).
-  if (state.helpOpen) {
-    state.helpOpen = false;
-    helpOverlay.classList.remove("open");
-    if (ev.key !== "Escape") return;
-  }
-
-  switch (ev.key) {
-    case "ArrowRight":
-    case " ":
-    case "PageDown":
-      ev.preventDefault();
-      next();
-      break;
-    case "ArrowLeft":
-    case "PageUp":
-      ev.preventDefault();
-      prev();
-      break;
-    case "Home":
-      ev.preventDefault();
-      showSlide(0);
-      break;
-    case "End":
-      ev.preventDefault();
-      showSlide(slides.length - 1);
-      break;
-    case "?":
-      ev.preventDefault();
-      toggleHelp();
-      break;
-    case "S":
-    case "s":
-      toggleNotes();
-      break;
-    case "O":
-    case "o":
-      toggleOverview();
-      break;
-    case "F":
-    case "f":
-      toggleFullscreen();
-      break;
-    case "D":
-    case "d":
-      toggleDemo();
-      break;
-    case "Escape":
-      if (state.demoOpen) toggleDemo();
-      else if (state.overviewOpen) toggleOverview();
-      else if (state.notesOpen) toggleNotes();
-      else exitFullscreenScenes();
-      break;
-    case "R":
-    case "r":
-      resetActiveScene();
-      break;
-  }
-}
-
-document.addEventListener("keydown", onKey);
-
-// --- Fullscreen-scene toggle (per-slide) -----------------------------
-//
-// A slide opts in with `<button class="fs-toggle" data-fs-toggle>> Play
-// full-screen</button>`. Clicking it adds `.fullscreen-scene` to the slide,
-// which styles.css turns into a bottom bar. Esc or a slide change exits.
-
-const FS_ON = "x Exit full-screen", FS_OFF = "> Play full-screen";
-
-function exitFullscreenScenes() {
-  document.querySelectorAll(".slide.fullscreen-scene").forEach((s) => {
-    s.classList.remove("fullscreen-scene");
-    const b = s.querySelector("[data-fs-toggle]");
-    if (b) b.textContent = FS_OFF;
-  });
-}
-
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-fs-toggle]");
-  const slide = btn?.closest(".slide");
-  if (!slide) return;
-  btn.textContent = slide.classList.toggle("fullscreen-scene") ? FS_ON : FS_OFF;
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest("input, select, textarea, [contenteditable], dialog")) return;
+  if (e.key === " " && e.target.closest("button, a")) return;
+  const run = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (!run) return;
+  e.preventDefault();
+  run();
 });
 
-// --- Boot ------------------------------------------------------------
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-expand]")) expand();
+  if (!e.target.matches("dialog")) return;
+  const r = e.target.getBoundingClientRect();
+  const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  if (outside) e.target.close();
+});
 
-prepareCodeLines();
-showSlide(0);
+if (channel) channel.onmessage = ({ data }) => go(data.i, data.k, false);
 
-// --- PER-DECK WIRING -------------------------------------------------
-//
-// Add per-scene UI handlers below, slider input listeners, button
-// click handlers, stat-tile updaters fed by `setOnChange` callbacks
-// from the scene factories.
-//
-// See `references/interactive-deck-builder/scene-wiring.md` for the full integration contract.
-//
-// Example shape:
-//
-//   import { getScene } from "./scenes.js";
-//   const myScene = getScene("my-scene");
-//   if (myScene) {
-//     myScene.setOnChange((state) => {
-//       document.querySelector("#my-scene-counter").textContent = state.count;
-//     });
-//     document.querySelector("#my-scene-button")?.addEventListener("click", () => {
-//       myScene.trigger();
-//     });
-//   }
+if (presenterView) {
+  document.body.dataset.view = "presenter";
+  $(".presenter").hidden = false;
+  let start = Date.now();
+  const clock = $("#clock");
+  clock.onclick = () => (start = Date.now());
+  setInterval(() => {
+    const sec = Math.floor((Date.now() - start) / 1000);
+    clock.textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  }, 1000);
+}
+
+slides.forEach((s, i) => {
+  s.inert = true;
+  s.setAttribute("aria-roledescription", "slide");
+  s.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
+});
+const fromHash = () => go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+addEventListener("hashchange", fromHash);
+fromHash();

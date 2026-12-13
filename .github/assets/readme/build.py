@@ -29,7 +29,21 @@ MODE_TONE = {
     "Shape": "black-iris", "Build": "black-iris", "Deslop": "petra-rose",
     "Gates": "keffiyeh-red", "Ideate": "olive-green", "Prompt": "wadi-rum-sand",
     "Memory": "desert-camel", "Council": "dead-sea-blue", "Jerash": "amman-stone", "Siq": "petra-rose", "Dabke": "keffiyeh-red", "Athar": "wadi-rum-sand", "Context": "basalt-black", "Ship": "amman-stone", "Name": "amman-stone",
-    "Review": "amman-stone", "Diagram": "wadi-rum-sand",
+    "Review": "amman-stone", "Diagram": "wadi-rum-sand", "Factory": "dead-sea-blue",
+    "Domains": "olive-green",
+}
+
+# The 15 domain entries, each with its icon tone. Infra in blue and olive,
+# planning in camel, findings in red, design in rose and sand.
+DOMAIN_TONE = {
+    "script": "basalt-black", "gitops-pipeline-developer": "dead-sea-blue",
+    "gitops-cd-developer": "dead-sea-blue", "terraform-module-developer": "olive-green",
+    "pre-commit-setup": "olive-green", "skill-builder": "black-iris",
+    "generic-by-design": "amman-stone", "information-architecture": "desert-camel",
+    "deep-discovery": "keffiyeh-red", "plan-interview": "desert-camel",
+    "architecture-audit": "amman-stone", "qa": "keffiyeh-red",
+    "interactive-deck-builder": "wadi-rum-sand", "ui-deslop": "petra-rose",
+    "teacher-mode": "wadi-rum-sand",
 }
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Naskh Arabic', sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -37,10 +51,11 @@ MONO = "ui-monospace, SFMono-Regular, Menlo, monospace"
 MODES = [
     ("Shape", "always on"), ("Build", "always on"), ("Deslop", "humanize"),
     ("Gates", "do not stop until done"), ("Ideate", "brainstorm"),
-    ("Prompt", "write a prompt for"), ("Council", "council this"), ("Memory", "autodream"),
+    ("Prompt", "write a prompt for"), ("Council", "council this"), ("Factory", "factory this"),
+    ("Memory", "autodream"),
     ("Context", "analyze this log"), ("Jerash", "race this"), ("Siq", "handoff"), ("Dabke", "loop until done"), ("Athar", "debug this"),
     ("Ship", "commit message"), ("Name", "rename"), ("Review", "review this diff"),
-    ("Diagram", "diagram this"),
+    ("Diagram", "diagram this"), ("Domains", "scripts, CI, QA"),
 ]
 
 LANGS = {
@@ -152,15 +167,82 @@ def mode(name):
                 + f'<circle cx="212" cy="44" r="20" fill="{G_INK}"/>')
     if name == "review":   # the petal as an eye, a pupil held open
         return lens((24, 128), 90, 208, 150) + f'<circle cx="128" cy="128" r="34" fill="{G_PAPER}"/><circle cx="128" cy="128" r="16" fill="{G_INK}"/>'
+    if name == "factory":  # three petals riding a line, the sun of the work day above
+        return ("".join(lens((x, 164), 0, 104, 70) for x in (64, 128, 192))
+                + f'<rect x="28" y="172" width="200" height="26" rx="13" fill="{G_INK}"/>'
+                + f'<circle cx="208" cy="44" r="20" fill="{G_INK}"/>')
+    raise KeyError(name)
+
+
+RING = f'fill="none" stroke="{G_INK}"'
+def domain(name):
+    """One glyph per domain entry, same lens family as the modes."""
+    if name == "script":       # a prompt: a chevron of two petals, then the cursor
+        return (lens((48, 60), 135, 104, 96) + lens((48, 196), 45, 104, 96)
+                + f'<rect x="140" y="180" width="80" height="26" rx="8" fill="{G_INK}"/>')
+    if name == "gitops-pipeline-developer":  # stages on one line, the release petal at its end
+        return (f'<rect x="28" y="112" width="140" height="32" rx="16" fill="{G_INK}"/>'
+                + "".join(f'<circle cx="{x}" cy="128" r="34" fill="{G_INK}"/>' for x in (56, 124))
+                + lens((150, 128), 90, 84, 48))
+    if name == "gitops-cd-developer":  # the helm: a wheel of petals the cluster steers by
+        return (f'<circle cx="128" cy="128" r="74" {RING} stroke-width="16"/>'
+                + "".join(lens((128, 128), a, 116, 110) for a in (0, 60, 120, 180, 240, 300))
+                + f'<circle cx="128" cy="128" r="16" fill="{G_PAPER}"/>')
+    if name == "terraform-module-developer":  # a petal planted in its plot: the module boundary
+        return (f'<rect x="44" y="44" width="168" height="168" rx="28" {RING} stroke-width="22"/>'
+                + lens((128, 190), 0, 120, 80))
+    if name == "pre-commit-setup":  # a guard petal standing before the commit
+        return (f'<rect x="24" y="116" width="208" height="24" rx="12" fill="{G_INK}"/>'
+                + f'<circle cx="176" cy="128" r="34" fill="{G_INK}"/><circle cx="176" cy="128" r="14" fill="{G_PAPER}"/>'
+                + lens((76, 208), 0, 160, 104))
+    if name == "skill-builder":  # a folder with the petal inside it
+        return (f'<path fill="{G_INK}" d="M32 64 Q32 52 44 52 H100 L120 72 H212 Q224 72 224 84 V200 Q224 212 212 212 H44 Q32 212 32 200 Z"/>'
+                + lens((128, 192), 0, 96, 64, G_PAPER))
+    if name == "generic-by-design":  # a line of text with the name blacked out by a petal
+        return (f'<rect x="36" y="48" width="184" height="22" rx="11" fill="{G_INK}"/>'
+                + lens((36, 128), 90, 184, 120)
+                + f'<rect x="36" y="186" width="124" height="22" rx="11" fill="{G_INK}"/>')
+    if name == "information-architecture":  # a site map: one root, three child petals
+        return (f'<rect x="96" y="36" width="64" height="44" rx="10" fill="{G_INK}"/>'
+                f'<rect x="118" y="78" width="20" height="40" fill="{G_INK}"/>'
+                f'<rect x="44" y="110" width="168" height="20" rx="10" fill="{G_INK}"/>'
+                + "".join(lens((x, 124), 180, 96, 64) for x in (54, 128, 202)))
+    if name == "deep-discovery":  # the idea with holes poked through it
+        return (lens((128, 228), 0, 200, 140)
+                + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{G_PAPER}"/>' for x, y, r in ((114, 92, 13), (144, 136, 16), (116, 176, 11))))
+    if name == "plan-interview":  # one question at a time; its stem is a petal
+        return (f'<path d="M84 92 A44 44 0 1 1 152 128 Q128 140 128 150" {RING} stroke-width="26" stroke-linecap="round"/>'
+                + f'<circle cx="128" cy="206" r="18" fill="{G_INK}"/>')
+    if name == "architecture-audit":  # a glass held over the code; its handle is a petal
+        return (f'<circle cx="108" cy="108" r="58" {RING} stroke-width="24"/>'
+                + lens(pt(108, 108, 135, 66), 135, 100, 68)
+                + f'<rect x="84" y="90" width="48" height="14" rx="5" fill="{G_INK}"/><rect x="84" y="114" width="30" height="14" rx="5" fill="{G_INK}"/>')
+    if name == "qa":  # the bug, filed: a petal body, a head, two pairs of legs
+        return (f'<rect x="44" y="118" width="168" height="16" rx="8" fill="{G_INK}"/>'
+                f'<rect x="52" y="164" width="152" height="16" rx="8" fill="{G_INK}"/>'
+                + lens((128, 224), 0, 150, 96) + f'<circle cx="128" cy="56" r="22" fill="{G_INK}"/>')
+    if name == "interactive-deck-builder":  # a slide on its stand, a petal playing on it
+        return (f'<rect x="38" y="48" width="180" height="128" rx="16" {RING} stroke-width="20"/>'
+                f'<rect x="118" y="184" width="20" height="28" fill="{G_INK}"/><rect x="80" y="206" width="96" height="18" rx="9" fill="{G_INK}"/>'
+                + lens((96, 112), 90, 64, 42))
+    if name == "ui-deslop":  # a window whose sparkle is struck out
+        return (f'<rect x="36" y="40" width="184" height="176" rx="18" {RING} stroke-width="18"/>'
+                + "".join(lens((128, 132), a, 68, 56) for a in (0, 90, 180, 270))
+                + f'<rect x="54" y="122" width="148" height="20" rx="10" fill="{G_INK}" transform="rotate(-45 128 132)"/>')
+    if name == "teacher-mode":  # the mortarboard, its tassel a petal
+        return (f'<path fill="{G_INK}" d="M128 48 L232 100 L128 152 L24 100 Z"/>'
+                f'<path fill="{G_INK}" d="M72 134 V184 Q128 216 184 184 V134 L128 162 Z"/>'
+                + lens((212, 110), 180, 92, 62))
     raise KeyError(name)
 
 # Measured bounding boxes from the logo-design audit: centre offset from 128
 # (dx, dy with the optical raise already folded in) and width, height.
 GLYPH_BOX = {"athar": [12.4, -18.6, 183, 171], "dabke": [1.9, 2.8, 214, 186], "siq": [0.0, -4.0, 192, 200], "jerash": [0.0, -1.0, 176, 192], 'symbol': [0.0, -6.0, 130, 178], 'context': [0.0, -2.2, 208, 179], 'council': [0.0, 2.1, 221, 210], 'deslop': [-11.2, -3.3, 133, 195], 'gates': [0.0, -9.0, 176, 168], 'ideate': [0.0, -3.1, 237, 188], 'memory': [0.0, -5.0, 192, 172], 'name': [1.3, -6.3, 142, 142], 'prompt': [0.0, -5.0, 176, 128], 'review': [0.0, -5.0, 208, 84], 'ship': [0.0, -5.8, 176, 190]}
+GLYPH_BOX.update({"factory": [0.0, 12.0, 200, 174], "script": [-6.0, -10.0, 172, 146], "gitops-pipeline-developer": [0.0, -5.0, 212, 68], "gitops-cd-developer": [0.0, -5.0, 201, 232], "terraform-module-developer": [0.0, -5.0, 190, 190], "pre-commit-setup": [0.0, -5.0, 208, 160], "skill-builder": [0.0, -9.0, 192, 160], "generic-by-design": [0.0, -5.0, 184, 160], "information-architecture": [0.0, -5.0, 192, 184], "deep-discovery": [0.0, -5.0, 84, 200], "plan-interview": [0.0, -6.1, 114, 190], "architecture-audit": [-3.8, -8.8, 188, 188], "qa": [0.0, -6.0, 168, 190], "interactive-deck-builder": [0.0, -8.0, 200, 186], "ui-deslop": [0.0, -5.0, 202, 194], "teacher-mode": [-0.4, -2.0, 208, 154]})
 
 
 def glyph(key, ink, paper):
-    body = master_a() if key == "symbol" else mode(key)
+    body = master_a() if key == "symbol" else domain(key) if key in DOMAIN_TONE else mode(key)
     return body.replace(G_INK, ink).replace(G_PAPER, paper)
 
 
@@ -192,7 +274,7 @@ def hero(t, L):
                     for i, k in enumerate(STRIP))
     rows = []
     for i, (mode, trig) in enumerate(MODES):
-        y = 74 + i * 22
+        y = 72 + i * 20
         weight = "700" if i < 2 else "500"
         tone = C(MODE_TONE[mode])
         if tone == t["bg"]:
@@ -254,7 +336,7 @@ def logo(t):
 '''
 
 
-MODE_KEYS = {"Deslop": "deslop", "Gates": "gates", "Ideate": "ideate", "Prompt": "prompt",
+MODE_KEYS = {"Factory": "factory", "Deslop": "deslop", "Gates": "gates", "Ideate": "ideate", "Prompt": "prompt",
              "Council": "council", "Memory": "memory", "Context": "context", "Ship": "ship",
              "Name": "name", "Review": "review", "Jerash": "jerash", "Siq": "siq", "Dabke": "dabke", "Athar": "athar"}
 
@@ -270,10 +352,10 @@ def contrast(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
-def mode_icon(title, key):
-    """A mode's icon: its glyph on a tile in the mode's palette tone. The glyph takes
-    Salt White or Black Iris, whichever contrasts more with the tile."""
-    ground = C(MODE_TONE[title])
+def mode_icon(tone, key):
+    """A mode's or domain's icon: its glyph on a tile in its palette tone. The glyph
+    takes Salt White or Black Iris, whichever contrasts more with the tile."""
+    ground = C(tone)
     ink = max((PLATE, IRIS), key=lambda c: contrast(c, ground))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
   <title id="title">black-iris {key}</title>
@@ -309,7 +391,11 @@ if __name__ == "__main__":
     # One icon per mode command; each skills/black-iris-<mode>/SKILL.md points here.
     (skill_assets / "modes").mkdir(exist_ok=True)
     for title, key in MODE_KEYS.items():
-        (skill_assets / "modes" / f"{key}.svg").write_text(mode_icon(title, key)); n += 1
+        (skill_assets / "modes" / f"{key}.svg").write_text(mode_icon(MODE_TONE[title], key)); n += 1
+    # One icon per domain entry; each skills/black-iris-<entry>/SKILL.md points here.
+    (skill_assets / "domains").mkdir(exist_ok=True)
+    for key, tone in DOMAIN_TONE.items():
+        (skill_assets / "domains" / f"{key}.svg").write_text(mode_icon(tone, key)); n += 1
     print("wrote", n, "svgs")
     # logo.png for manifests that need a raster. Regenerated here, never hand-edited.
     import shutil, subprocess

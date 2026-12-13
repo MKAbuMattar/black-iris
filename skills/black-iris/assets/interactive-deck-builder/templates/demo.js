@@ -1,166 +1,102 @@
-// demo.js, modal CLI / REPL playback simulator.
-//
-// Triggered by the `D` key (handled in presentation.js -> toggleDemo).
-// Shows a fake terminal that plays back scripted command + output sequences.
-//
-// THIS FILE IS THE FRAMEWORK + ONE PLACEHOLDER WALKTHROUGH. Author one
-// walkthrough per scripted demo your deck wants. Each walkthrough is an
-// array of "frames", either a `{ say }` (narration text) or a
-// `{ run, out, status }` (command + simulated output).
-//
-// To add a walkthrough:
-//   1. Add an entry to the `WALKTHROUGHS` map below.
-//   2. The framework auto-renders tabs / play / step / reset controls.
+// Terminal playback for the D key. Each run is a list of lines:
+//   { say: "..." }                        narration between commands
+//   { cmd: "...", out: [...], ok: false } a command and its output; ok defaults to true
+// Replace these placeholder runs with the deck's own.
 
-const WALKTHROUGHS = {
-  // Replace this placeholder with your actual demos.
-  example: {
-    title: "Example walkthrough",
-    frames: [
-      { say: "Quick narration before the first command." },
-      {
-        run: "echo 'hello, world'",
-        out: ["hello, world"],
-        status: 0,
-      },
-      { say: "Then explain what just happened." },
-      {
-        run: "ls -la /tmp",
-        out: [
-          "total 0",
-          "drwxrwxrwt  1 root root  0 Jan  1 00:00 .",
-          "drwxr-xr-x  1 root root  0 Jan  1 00:00 ..",
-        ],
-        status: 0,
-      },
-      { say: "Wrap up the takeaway from this walkthrough." },
+const runs = {
+  first: {
+    label: "First run",
+    lines: [
+      { say: "Start from a clean directory." },
+      { cmd: "tool init demo", out: ["created demo/", "created demo/config.yaml"] },
+      { say: "One command to see what it did." },
+      { cmd: "tool status demo", out: ["demo: ready", "checks: 3 of 3 passed"] },
+    ],
+  },
+  failure: {
+    label: "When it fails",
+    lines: [
+      { say: "Break the config on purpose." },
+      { cmd: "tool status demo", out: ["error: config.yaml line 4: unknown key"], ok: false },
+      { say: "The error names the file and the line. Fix it and rerun." },
+      { cmd: "tool status demo", out: ["demo: ready"] },
     ],
   },
 };
 
-// --- DOM -------------------------------------------------------------
+const dlg = document.getElementById("demo");
+const term = dlg.querySelector(".term");
+const tabs = dlg.querySelector(".runs");
+const playBtn = dlg.querySelector('[data-do="play"]');
+let current;
+let pos;
+let timer = null;
 
-const overlay = document.getElementById("demo-overlay");
-const modal = document.getElementById("demo-modal");
-
-// --- Modal renderer --------------------------------------------------
-
-function render() {
-  if (!modal) return;
-  const tabs = Object.keys(WALKTHROUGHS);
-  modal.innerHTML = `
-    <div class="demo-tabs">
-      ${tabs
-        .map(
-          (k, i) => `
-            <button data-tab="${k}" class="demo-tab ${i === 0 ? "active" : ""}">
-              ${WALKTHROUGHS[k].title}
-            </button>`,
-        )
-        .join("")}
-    </div>
-    <div class="demo-controls">
-      <button data-act="step">Step</button>
-      <button data-act="play">Play</button>
-      <button data-act="pause">Pause</button>
-      <button data-act="reset">Reset</button>
-    </div>
-    <div class="demo-terminal" id="demo-terminal"></div>
-  `;
-  loadTab(tabs[0]);
+for (const [key, run] of Object.entries(runs)) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.run = key;
+  b.textContent = run.label;
+  tabs.append(b);
 }
 
-const state = {
-  tab: null,
-  index: 0,
-  playing: false,
-  timer: null,
-};
-
-function loadTab(name) {
-  state.tab = name;
-  state.index = 0;
-  state.playing = false;
-  clearTimeout(state.timer);
-  modal.querySelectorAll(".demo-tab").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === name);
-  });
-  modal.querySelector("#demo-terminal").innerHTML = "";
+function load(key) {
+  stop();
+  current = key;
+  pos = 0;
+  term.replaceChildren();
+  tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.run === key));
 }
 
-function step() {
-  if (!state.tab) return;
-  const frames = WALKTHROUGHS[state.tab].frames;
-  if (state.index >= frames.length) {
-    state.playing = false;
-    return;
+function advance() {
+  const line = runs[current].lines[pos];
+  if (!line) return false;
+  pos++;
+  const row = document.createElement("div");
+  if (line.say) {
+    row.className = "say";
+    row.textContent = line.say;
+  } else {
+    row.className = line.ok === false ? "is-bad" : "";
+    const ps = document.createElement("span");
+    ps.className = "ps";
+    ps.textContent = "$ ";
+    const out = document.createElement("samp");
+    out.textContent = (line.out || []).join("\n");
+    row.append(ps, line.cmd, out);
   }
-  const frame = frames[state.index];
-  state.index++;
-
-  const term = modal.querySelector("#demo-terminal");
-  if (frame.say) {
-    term.insertAdjacentHTML(
-      "beforeend",
-      `<div class="say">${escapeHtml(frame.say)}</div>`,
-    );
-  } else if (frame.run !== undefined) {
-    const out = (frame.out || [])
-      .map((l) => `<span class="out">${escapeHtml(l)}</span>`)
-      .join("\n");
-    const status = frame.status === 0 ? "ok" : "fail";
-    term.insertAdjacentHTML(
-      "beforeend",
-      `<div class="frame ${status}">
-         <span class="prompt">$</span>
-         <span class="cmd">${escapeHtml(frame.run)}</span>
-         ${out ? `\n${out}` : ""}
-       </div>`,
-    );
-  }
+  term.append(row);
   term.scrollTop = term.scrollHeight;
+  return true;
 }
 
-function escapeHtml(s) {
-  return String(s)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  playBtn.setAttribute("aria-pressed", "false");
 }
 
 function play() {
-  if (state.playing) return;
-  state.playing = true;
-  const tick = () => {
-    if (!state.playing) return;
-    step();
-    if (state.index < WALKTHROUGHS[state.tab]?.frames.length) {
-      state.timer = setTimeout(tick, 900);
-    } else {
-      state.playing = false;
-    }
-  };
-  tick();
+  if (timer) return stop();
+  playBtn.setAttribute("aria-pressed", "true");
+  timer = setInterval(() => advance() || stop(), 900);
 }
 
-function pause() {
-  state.playing = false;
-  clearTimeout(state.timer);
-}
+dlg.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.run) load(b.dataset.run);
+  if (b.dataset.do === "step") advance();
+  if (b.dataset.do === "play") play();
+  if (b.dataset.do === "restart") load(current);
+});
 
-// --- Wire controls ---------------------------------------------------
+dlg.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === "PageDown") {
+    e.preventDefault();
+    advance();
+  }
+});
 
-if (modal) {
-  render();
-  modal.addEventListener("click", (ev) => {
-    const tab = ev.target.closest(".demo-tab");
-    if (tab) return loadTab(tab.dataset.tab);
-
-    const act = ev.target.closest("[data-act]")?.dataset.act;
-    if (!act) return;
-    if (act === "step") step();
-    if (act === "play") play();
-    if (act === "pause") pause();
-    if (act === "reset") loadTab(state.tab);
-  });
-}
+dlg.addEventListener("close", stop);
+load(Object.keys(runs)[0]);

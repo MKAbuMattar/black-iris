@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">black-iris qa</title>
+  <rect width="256" height="256" rx="56" fill="#8B1E2D"/>
+  <g transform="translate(128 123) scale(0.8421) translate(-128.0 -129.0)"><rect x="44" y="118" width="168" height="16" rx="8" fill="#EAE6DB"/><rect x="52" y="164" width="152" height="16" rx="8" fill="#EAE6DB"/><path fill="#EAE6DB" d="M128 224 A96 96 0 0 1 128.0 74.0 A96 96 0 0 1 128 224 Z"/><circle cx="128" cy="56" r="22" fill="#EAE6DB"/></g>
+</svg>

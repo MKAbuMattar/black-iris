@@ -19,11 +19,21 @@ whether to upgrade.
   CI pipelines, GitOps delivery, Terraform modules, pre-commit hooks, skill
   authoring, product planning, idea stress-tests, plan interviews, refactor
   audits, QA issue filing, HTML decks, UI design cleanup, and tutoring.
+- Every domain entry has its own icon, and the README lists all 15 with an
+  example command. Plain asks route to them without typing the command.
 - Every domain file is ASCII now, and the lint covers it; 1,506 em
   dashes would have pulled the writing toward the tell the Cut list bans.
 
 ### Changed
 
+- HTML decks: the framework is rewritten. Nine slide layouts on a 16:9 stage
+  that scales to any window without reflow, a presenter window with notes,
+  next slide, and timer, live thumbnails in the overview, and a deck that
+  still runs offline when three.js cannot load.
+- HTML decks: scenes bind to slide controls through `data-action`,
+  `data-input`, and `data-stat`, so no wiring code goes in
+  `presentation.js`. Decks built on the old templates keep working but do
+  not pick this up; copy the new templates to upgrade.
 - The skill's markdown is 64% smaller (1.14 MB to 410 KB), so every mode and
   domain entry costs fewer tokens when it loads. Notes that restated what a
   current model does anyway are gone; the non-obvious facts folded into one
@@ -66,6 +76,8 @@ whether to upgrade.
 
 ### Fixed
 
+- The README and docs gave an old router size, three hooks instead of six,
+  and stale mode and eval counts; they now match the skill.
 - The deck template's per-slide full-screen button did nothing: the script
   and stylesheet used different class names. It now works, and Esc exits.
 - The Python script template returned 4 for an unexpected error; it is 1.

@@ -4,7 +4,7 @@ description: Find shallow modules and refactors in existing code. black-iris dom
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/architecture-audit.svg}
 ---
 
 # black-iris: architecture-audit

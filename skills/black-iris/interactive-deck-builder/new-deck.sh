@@ -31,7 +31,7 @@ if [ -d "$DECK_DIR" ]; then
     exit 1
 fi
 
-mkdir -p "$DECK_DIR/code-examples" "$DECK_DIR/assets" "$DECK_DIR/slides"
+mkdir -p "$DECK_DIR/code-examples" "$DECK_DIR/assets"
 
 # Copy framework files
 cp "${TEMPLATES}/styles.css"       "${DECK_DIR}/styles.css"
@@ -44,43 +44,33 @@ cp "${TEMPLATES}/index.html" "${DECK_DIR}/index.html"
 cat > "${DECK_DIR}/README.md" <<EOF
 # ${TOPIC}, Presentation
 
-Run with:
+Serve the parent directory, then open the deck:
 
     python3 -m http.server 8765
+    # http://localhost:8765/${DECK_DIR}/
 
-then open http://localhost:8765/${DECK_DIR}/
-
-Press \`?\` in the deck for keyboard help.
-
-## Files
+Press \`?\` in the deck for the keys.
 
 | File | Purpose |
 |------|---------|
-| index.html       | Deck, slides as <section> elements |
-| styles.css       | Design system (shared across all decks) |
-| presentation.js  | Slide controller, builds, keyboard nav |
-| scenes.js        | Three.js scenes, registered by data-scene name |
-| demo.js          | kubectl/CLI demo simulator |
-| code-examples/   | YAML, Dockerfiles, etc. used on slides |
-| OUTLINE.md       | Section-by-section structural map |
-| SPEAKER-GUIDE.md | Per-slide talking points (auto-generated) |
+| index.html       | Slides, one <section class="slide"> each |
+| styles.css       | Stage, layouts, themes |
+| presentation.js  | Navigation, steps, overview, notes, presenter window |
+| scenes.js        | three.js scenes, keyed by data-scene |
+| demo.js          | Terminal playback (D) |
+| OUTLINE.md       | Section map |
+| SPEAKER-GUIDE.md | Notes per slide, generated |
 EOF
 
-# Empty OUTLINE skeleton
 cat > "${DECK_DIR}/OUTLINE.md" <<EOF
 # ${TOPIC}, Outline
 
-## Sections
-
 1. Opening (teal)
-2. The Problem (red)
-3. When to Use (purple)
-4. Why We Need It (amber)
-5. Fundamentals (green)
-6. Security / Scaling (blue)
-7. Our Cloud (cyan)
-8. Your Cluster , Live (rose)
-9. Closing (teal)
+2. The problem (red)
+3. The idea (amber)
+4. How it works (green)
+5. Proof (blue)
+6. Closing (teal)
 EOF
 
 printf "${GREEN}PASS${NC} created ${DECK_DIR}/\n"

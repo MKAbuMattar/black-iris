@@ -4,7 +4,7 @@ description: Strip AI-generated design tells from a UI. black-iris domain entry,
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/ui-deslop.svg}
 ---
 
 # black-iris: ui-deslop

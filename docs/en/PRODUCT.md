@@ -18,7 +18,9 @@ and prose without machine tells.
 The usual stack of separate skills: one for prose, one for prompts, one for
 completion gates, one for ideation, one for memory, one for response shape,
 each with its own packaging and its own drift. Black-iris keeps every idea
-that can live in a prompt in one folder and drops the rest.
+that can live in a prompt in one folder and drops the rest. Work no mode
+covers, such as scripts, CI pipelines, Terraform modules, and QA, lives in the
+same folder as 15 domain entries behind one router row.
 
 ## What it is not
 
@@ -32,9 +34,10 @@ that can live in a prompt in one folder and drops the rest.
   it works in every harness that reads `SKILL.md`.
 - Not a diagram tool, a linter, or a memory database. It defers to a diagram
   skill for diagrams and uses a plain folder of markdown for memory.
-- Not measured. No benchmark is claimed. The harness is in `evals/`: 54 cases,
-  a rubric, and a runner. `evals/RESULTS.md` stays deliberately empty until
-  someone runs it and names every failed case.
+- Not measured. No benchmark is claimed. The harness is in `evals/`: 127
+  cases, a rubric, a runner, and Mizan, a routing check that needs no judge.
+  `evals/RESULTS.md` holds smoke runs only, each naming every miss, until a
+  full run with a judge from another family names every failed case.
 
 ## Principles
 

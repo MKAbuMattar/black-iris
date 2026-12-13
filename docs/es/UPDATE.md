@@ -103,8 +103,8 @@ cp -R skills/black-iris ~/.config/zed/skills/     # Zed
 ```
 
 Copia siempre la carpeta entera. Las referencias viven junto a `SKILL.md`, y
-una copia que se lleva solo `SKILL.md` deja ocho modos apuntando a archivos que
-no estan.
+una copia que se lleva solo `SKILL.md` deja 15 modos y todas las entradas de
+dominio apuntando a archivos que no estan.
 
 ## Rutas de solo fragmento
 

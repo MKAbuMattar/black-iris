@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">black-iris skill-builder</title>
+  <rect width="256" height="256" rx="56" fill="#2B2233"/>
+  <g transform="translate(128 123) scale(0.8333) translate(-128.0 -132.0)"><path fill="#EAE6DB" d="M32 64 Q32 52 44 52 H100 L120 72 H212 Q224 72 224 84 V200 Q224 212 212 212 H44 Q32 212 32 200 Z"/><path fill="#2B2233" d="M128 192 A64 64 0 0 1 128.0 96.0 A64 64 0 0 1 128 192 Z"/></g>
+</svg>

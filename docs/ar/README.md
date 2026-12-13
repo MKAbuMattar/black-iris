@@ -16,9 +16,9 @@
 <p align="center"><em>السوسنة السوداء</em></p>
 <p align="center">قواعد عمل لوكيل البرمجة، في مهارة واحدة.</p>
 
-<p align="center"><a href="README.md">English</a> | <a href="../../docs/es/README.md">Espanol</a> | <a href="README.md">العربية</a></p>
+<p align="center"><a href="../../README.md">English</a> | <a href="../../docs/es/README.md">Espanol</a> | <a href="README.md">العربية</a></p>
 
-<p align="center">مهارة واحدة من قواعد العمل لوكيل البرمجة. تُشكّل كل رد لقارئ لديه فرط الحركة ونقص الانتباه، وتحذف علامات النص المولَّد بالذكاء الاصطناعي من كل ما يكتبه الوكيل، وتُبقي تغييرات الكود دقيقة ومحدودة، وتكتب بوابات إنجاز قبل العمل الطويل، وتُطلق فروع أفكار معزولة، وتكتب أوامر لأدوات أخرى، وتُرتّب ذاكرة الجلسة، وتنقل الجلسة عبر الضغط، وتكرر المهمة حتى تتحقق كل البوابات، وتُبقي البيانات الضخمة خارج نافذة السياق، وتتولى رسائل الالتزام والتسمية ومراجعة الفروقات. موجّه من 200 سطر مع عشرة ملفات مرجعية.</p>
+<p align="center">مهارة واحدة من قواعد العمل لوكيل البرمجة. تُشكّل كل رد لقارئ لديه فرط الحركة ونقص الانتباه، وتحذف علامات النص المولَّد بالذكاء الاصطناعي من كل ما يكتبه الوكيل، وتُبقي تغييرات الكود دقيقة ومحدودة، وتكتب بوابات إنجاز قبل العمل الطويل، وتُطلق فروع أفكار معزولة، وتعقد مجلساً لقرار، وتُسابق متسابقين على إجابة واحدة، وتبني ميزة وتراجعها من أولها إلى آخرها، وتتتبع الخلل حتى جذره، وتكتب أوامر لأدوات أخرى، وتُرتّب ذاكرة الجلسة، وتنقل الجلسة عبر الضغط، وتكرر المهمة حتى تتحقق كل البوابات، وتُبقي البيانات الضخمة خارج نافذة السياق، وتتولى رسائل الالتزام والتسمية ومراجعة الفروقات. موجّه بحجم 15 كيلوبايت تقريباً، تحت ميزانية 16,000 بايت، يوجّه 18 نمطاً، لخمسة عشر منها ملف مرجعي خاص، ومعها 15 مدخلاً لمجالات لا يغطيها أي نمط.</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../.github/assets/readme/section-install-ar-dark.svg">
@@ -72,6 +72,32 @@ Agent Skills، أو اطلبه بكلماته المحفّزة. `/black-iris:bla
 
 اضبط الطول عبر `/black-iris lite` أو `full` أو `deep`.
 
+**المجالات.** خمسة عشر مدخلاً تغطي عملاً لا يقوم به أي نمط. اكتب الأمر
+وبعده المهمة، أو اطلبها مباشرة: "اكتب سكربت go يجلب هذه الروابط" يصل إلى
+مدخل script دون كتابة الأمر.
+
+| | Claude Code | وكلاء آخرون | مثال |
+|---|---|---|---|
+| <img src="../../skills/black-iris/assets/domains/script.svg" width="80" height="80" alt="script"> | `/black-iris:script` | `/black-iris-script` | `/black-iris:script go fetch all URLs in urls.txt in parallel` |
+| <img src="../../skills/black-iris/assets/domains/gitops-pipeline-developer.svg" width="80" height="80" alt="gitops-pipeline-developer"> | `/black-iris:gitops-pipeline-developer` | `/black-iris-gitops-pipeline-developer` | `/black-iris:gitops-pipeline-developer GitHub Actions release on tag with SemVer and an image scan` |
+| <img src="../../skills/black-iris/assets/domains/gitops-cd-developer.svg" width="80" height="80" alt="gitops-cd-developer"> | `/black-iris:gitops-cd-developer` | `/black-iris-gitops-cd-developer` | `/black-iris:gitops-cd-developer ArgoCD app of apps for staging and prod` |
+| <img src="../../skills/black-iris/assets/domains/terraform-module-developer.svg" width="80" height="80" alt="terraform-module-developer"> | `/black-iris:terraform-module-developer` | `/black-iris-terraform-module-developer` | `/black-iris:terraform-module-developer aws s3 bucket with versioning` |
+| <img src="../../skills/black-iris/assets/domains/pre-commit-setup.svg" width="80" height="80" alt="pre-commit-setup"> | `/black-iris:pre-commit-setup` | `/black-iris-pre-commit-setup` | `/black-iris:pre-commit-setup python repo with ruff and gitleaks` |
+| <img src="../../skills/black-iris/assets/domains/skill-builder.svg" width="80" height="80" alt="skill-builder"> | `/black-iris:skill-builder` | `/black-iris-skill-builder` | `/black-iris:skill-builder turn my release checklist into a skill` |
+| <img src="../../skills/black-iris/assets/domains/generic-by-design.svg" width="80" height="80" alt="generic-by-design"> | `/black-iris:generic-by-design` | `/black-iris-generic-by-design` | `/black-iris:generic-by-design scrub this repo before I open-source it` |
+| <img src="../../skills/black-iris/assets/domains/information-architecture.svg" width="80" height="80" alt="information-architecture"> | `/black-iris:information-architecture` | `/black-iris-information-architecture` | `/black-iris:information-architecture a booking app for a small clinic` |
+| <img src="../../skills/black-iris/assets/domains/deep-discovery.svg" width="80" height="80" alt="deep-discovery"> | `/black-iris:deep-discovery` | `/black-iris-deep-discovery` | `/black-iris:deep-discovery poke holes in a paid tier for the CLI` |
+| <img src="../../skills/black-iris/assets/domains/plan-interview.svg" width="80" height="80" alt="plan-interview"> | `/black-iris:plan-interview` | `/black-iris-plan-interview` | `/black-iris:plan-interview grill me on PLAN.md` |
+| <img src="../../skills/black-iris/assets/domains/architecture-audit.svg" width="80" height="80" alt="architecture-audit"> | `/black-iris:architecture-audit` | `/black-iris-architecture-audit` | `/black-iris:architecture-audit src/billing` |
+| <img src="../../skills/black-iris/assets/domains/qa.svg" width="80" height="80" alt="qa"> | `/black-iris:qa` | `/black-iris-qa` | `/black-iris:qa the checkout button does nothing on Safari` |
+| <img src="../../skills/black-iris/assets/domains/interactive-deck-builder.svg" width="80" height="80" alt="interactive-deck-builder"> | `/black-iris:interactive-deck-builder` | `/black-iris-interactive-deck-builder` | `/black-iris:interactive-deck-builder a 10-slide talk on our Kafka migration` |
+| <img src="../../skills/black-iris/assets/domains/ui-deslop.svg" width="80" height="80" alt="ui-deslop"> | `/black-iris:ui-deslop` | `/black-iris-ui-deslop` | `/black-iris:ui-deslop the landing page in app/page.tsx` |
+| <img src="../../skills/black-iris/assets/domains/teacher-mode.svg" width="80" height="80" alt="teacher-mode"> | `/black-iris:teacher-mode` | `/black-iris-teacher-mode` | `/black-iris:teacher-mode explain Go channels while we fix this test` |
+
+مدخل script يكتب بـ Bash أو Python أو JavaScript أو TypeScript أو Go أو Make،
+والكلمة الأولى تختار اللغة. النمط يتقدم على المدخل في ميدانه: "review this"
+هو Review، و"brainstorm" هو Ideate.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../.github/assets/readme/section-store-ar-dark.svg">
   <img src="../../.github/assets/readme/section-store-ar-light.svg" width="100%" alt="أين تكتب">
@@ -80,7 +106,7 @@ Agent Skills، أو اطلبه بكلماته المحفّزة. `/black-iris:bla
 كل ما يخص المشروع يُحفظ تحت `~/.BLACK_IRIS_AGENTS/projects/<slug>/`: سجلات
 البوابات، الذاكرة، الملفات المؤقتة. لا يُكتب شيء داخل مستودعك أو في
 `~/.claude`. أنشئ `~/.BLACK_IRIS_AGENTS/always-on` ليُعيد خطاف Claude Code حقن
-المهارة كاملة مع مراجعها وفهرس ذاكرة مشروعك عند كل بداية جلسة.
+الموجّه وفهرس ذاكرة مشروعك عند كل بداية جلسة؛ ويقرأ النمط مرجعه حين يعمل.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../.github/assets/readme/section-repo-ar-dark.svg">
@@ -88,9 +114,17 @@ Agent Skills، أو اطلبه بكلماته المحفّزة. `/black-iris:bla
 </picture>
 
 - `skills/black-iris/` هو المهارة: `SKILL.md` و`references/` و`scripts/`.
-- `hooks/` هو خطاف SessionStart الخاص بـ Claude Code.
+- `hooks/` فيه ستة خطافات لـ Claude Code على حدثين، وكل منها متوقف حتى
+  تشغّله. عند بداية الجلسة يعيد `reinject.sh` حقن الموجّه ويقرأ
+  `siq-start.sh` تسليم Siq. وعند التوقف يمنع `gates-stop.sh` التوقف ما دامت
+  بوابات غير متحققة، ويسأل `memory-stop.sh` هل تستحق الجلسة الحصاد، ويطلب
+  `siq-stop.sh` تسليماً قبل الضغط، ويقود `dabke-stop.sh` حلقة Dabke إلى
+  خطوتها التالية. طريقة تشغيل كل منها في [INSTALL.md](INSTALL.md).
 - ملفات التعريف في الجذر تُغلّف المهارة نفسها لـ Codex وKimi وQwen وGemini
   وAntigravity وPi.
+- كل مدخل مجال منظّم مثل النمط: مرجع يُوصَل إليه عبر `references/domains.md`،
+  وبجانبه ملاحظات وقوالب، وأمر يُكتب. أيقونات الأنماط والمداخل تُولَّد من
+  `.github/assets/readme/build.py`.
 
 افحص قبل الالتزام: `python3 skills/black-iris/scripts/universal/check.py`.
 

@@ -1,243 +1,235 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-color="teal">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Deck, interactive-deck-builder framework</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Talk title</title>
     <link rel="stylesheet" href="./styles.css" />
-    <!--
-      THIS FILE IS THE FRAMEWORK SKELETON. It contains:
-        - The persistent UI frame (canvas, header, progress bar, overlays).
-        - A handful of placeholder slides demonstrating each slide type.
-
-      Replace the placeholder slides with your deck's actual content.
-      See `references/interactive-deck-builder/slide-types.md` for the full template gallery and
-      `references/interactive-deck-builder/scene-recipes.md` for scene-authoring patterns.
-    -->
-  </head>
-  <body>
-    <!-- Persistent UI frame ---------------------------------------- -->
-
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
-
-    <header class="topbar">
-      <span id="section-label" class="section-label"></span>
-      <span id="slide-counter" class="slide-counter"></span>
-    </header>
-
-    <div class="progress">
-      <div id="progress-fill" class="progress-fill"></div>
-    </div>
-
-    <!-- Help overlay (shown on `?`) -->
-    <div id="help-overlay" class="overlay help-overlay">
-      <div class="overlay-card">
-        <h2>Keyboard</h2>
-        <ul>
-          <li><kbd>-></kbd> / <kbd>Space</kbd>, next</li>
-          <li><kbd><-</kbd>, previous</li>
-          <li><kbd>Home</kbd> / <kbd>End</kbd>, first / last slide</li>
-          <li><kbd>O</kbd>, overview grid</li>
-          <li><kbd>S</kbd>, speaker notes</li>
-          <li><kbd>F</kbd>, browser fullscreen</li>
-          <li><kbd>D</kbd>, demo simulator</li>
-          <li><kbd>R</kbd>, reset active scene</li>
-          <li><kbd>?</kbd>, this help</li>
-          <li><kbd>Esc</kbd>, close overlay</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Overview grid (shown on `O`) -->
-    <div id="overview-grid" class="overlay overview-overlay"></div>
-
-    <!-- Demo simulator (shown on `D`; populated by demo.js) -->
-    <div id="demo-overlay" class="overlay demo-overlay">
-      <div id="demo-modal" class="demo-modal"></div>
-    </div>
-
-    <!-- Speaker notes panel (shown on `S`) -->
-    <aside id="notes-panel" class="notes-panel"></aside>
-
-    <!-- Slides ---------------------------------------------------- -->
-
-    <main class="slides">
-      <!--
-        Slide types (see references/interactive-deck-builder/slide-types.md):
-
-          .slide                         (every slide is one)
-          .slide.title                   (title / opening)
-          .slide.big-statement           (one strong sentence)
-          .slide.framework               (framework / multi-pane)
-          .slide.code                    (code block, optionally .highlight-lines)
-          .slide.divider                 (section break, often data-scene="aurora")
-          .slide.scene-slide             (interactive scene)
-          .slide.recap                   (numbered list / takeaways)
-          .slide.q-and-a                 (Q & A divider)
-
-        Required attributes:
-          data-section, section name (shown in topbar)
-          data-color, accent color: teal | red | purple | amber | green
-                                       | blue | cyan | rose | deep-purple
-
-        Optional attributes:
-          data-scene, name of the Three.js scene to activate (see scenes.js)
-
-        Speaker notes go in <aside class="notes"> inside each slide.
-      -->
-
-      <!-- Title slide ------------------------------------------- -->
-      <section
-        class="slide title active"
-        data-section="opening"
-        data-color="teal"
-        data-scene="particles"
-      >
-        <div class="title-frame">
-          <div class="kicker">Subtitle / kicker</div>
-          <h1 class="display">Your deck title</h1>
-          <div class="byline">Speaker , venue , date</div>
-        </div>
-        <aside class="notes">
-          <p>
-            What you say at the top: hook, why the topic matters, what they'll
-            get.
-          </p>
-        </aside>
-      </section>
-
-      <!-- Section divider ----------------------------------------- -->
-      <section
-        class="slide divider"
-        data-section="part-1"
-        data-color="red"
-        data-scene="aurora"
-      >
-        <div class="divider-frame">
-          <div class="kicker">Part 1</div>
-          <h2 class="headline">First section title</h2>
-        </div>
-        <aside class="notes">
-          <p>Section break. Pause. Set up the next 3-5 slides.</p>
-        </aside>
-      </section>
-
-      <!-- Big-statement slide ------------------------------------ -->
-      <section
-        class="slide big-statement"
-        data-section="part-1"
-        data-color="red"
-      >
-        <p class="statement">A single sentence that anchors the section.</p>
-        <aside class="notes">
-          <p>Read it. Pause. Don't elaborate immediately, let it land.</p>
-        </aside>
-      </section>
-
-      <!-- Framework / content slide with build steps ------------ -->
-      <section class="slide framework" data-section="part-1" data-color="red">
-        <h2>The three things</h2>
-        <ul class="bullet-list">
-          <li data-build>First point, what it is.</li>
-          <li data-build>Second point, why it matters.</li>
-          <li data-build>Third point, what to do with it.</li>
-        </ul>
-        <aside class="notes">
-          <p>Press -> to reveal each bullet one-at-a-time before advancing.</p>
-        </aside>
-      </section>
-
-      <!-- Scene slide (interactive Three.js) --------------------- -->
-      <!--
-        For a real scene slide:
-          1. Add a scene factory to scenes.js (see references/interactive-deck-builder/scene-recipes.md).
-          2. Register it in the scenes map.
-          3. Set data-scene="<name>" on the slide.
-          4. Add UI controls + stat tiles in the slide.
-          5. Wire them in presentation.js under "PER-DECK WIRING".
-          6. Add a fullscreen-scene toggle button.
-      -->
-      <section
-        class="slide scene-slide"
-        data-section="part-2"
-        data-color="green"
-        data-scene="aurora"
-      >
-        <div class="scene-content">
-          <h2>Interactive concept</h2>
-          <p>Replace this with your scene's controls and stat tiles.</p>
-          <div class="scene-controls">
-            <!-- Add buttons / sliders here. -->
-          </div>
-          <div class="scene-stats">
-            <!-- Add stat tiles here. -->
-          </div>
-          <button data-fs-toggle class="fs-toggle">
-            > Play full-screen
-          </button>
-        </div>
-        <aside class="notes">
-          <p>
-            Walk the audience through what the scene shows. Click as you talk.
-          </p>
-        </aside>
-      </section>
-
-      <!-- Code slide with line-by-line reveal ------------------- -->
-      <section class="slide code" data-section="part-3" data-color="blue">
-        <h2>Code example</h2>
-        <pre
-          class="highlight-lines"
-        ><code>// each line reveals one-at-a-time on ->
-const a = 1;
-const b = 2;
-const result = a + b;
-console.log(result);</code></pre>
-        <aside class="notes">
-          <p>Press -> to highlight each line as you explain it.</p>
-        </aside>
-      </section>
-
-      <!-- Recap slide ------------------------------------------- -->
-      <section class="slide recap" data-section="closing" data-color="teal">
-        <h2>Takeaways</h2>
-        <ol class="recap-list">
-          <li>One-line summary of point 1.</li>
-          <li>One-line summary of point 2.</li>
-          <li>One-line summary of point 3.</li>
-        </ol>
-        <aside class="notes">
-          <p>Restate the three things. Mention next steps / resources.</p>
-        </aside>
-      </section>
-
-      <!-- Q & A ------------------------------------------------- -->
-      <section
-        class="slide q-and-a"
-        data-section="closing"
-        data-color="teal"
-        data-scene="aurora-soft"
-      >
-        <div class="qa-frame">
-          <h2 class="display">Questions?</h2>
-          <p class="byline">Contact info , resources , social</p>
-        </div>
-        <aside class="notes">
-          <p>Have 2-3 backup slides ready for likely questions.</p>
-        </aside>
-      </section>
-    </main>
-
-    <!-- Module entry ----------------------------------------------- -->
+    <!-- Pinned three.js. Point this URL at a local copy of three's build/ folder to present offline. -->
     <script type="importmap">
-      {
-        "imports": {
-          "three": "https://unpkg.com/three@0.166.0/build/three.module.js"
-        }
-      }
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
     </script>
-    <script type="module" src="./scenes.js"></script>
     <script type="module" src="./presentation.js"></script>
     <script type="module" src="./demo.js"></script>
+  </head>
+  <body>
+    <main class="stage" aria-roledescription="presentation" aria-label="Talk title">
+      <canvas class="scene-canvas" aria-hidden="true"></canvas>
+
+      <!--
+        One section.slide per slide, never nested.
+        data-layout: title | section | statement | split | code | data | compare | scene | closing
+        data-section: label shown top left. data-color: teal | red | amber | green | blue | rose
+        data-scene: a name from scenes.js. A [data-scene-host] box inside the slide frames the
+        scene; without one the scene fills the stage behind the copy.
+        [data-step] children reveal one per press. aside.notes feeds S, P, and the guide.
+      -->
+
+      <section class="slide" data-layout="title" data-section="Opening" data-color="teal" data-scene="terrain">
+        <p class="kicker">Event or series name</p>
+        <h1>A talk title that fits on two lines</h1>
+        <p class="byline">Speaker name<br />Venue, date</p>
+        <aside class="notes">
+          <p>Open with the problem the room already has. Say what they will be able to do after the talk.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="section" data-section="Part one" data-color="amber" data-scene="rings">
+        <h2>Name the first part of the story</h2>
+        <ul class="agenda">
+          <li>What goes wrong today</li>
+          <li>Why the usual fix stops working</li>
+          <li>The idea this talk is built on</li>
+        </ul>
+        <aside class="notes">
+          <p>Section break. Read the three lines, then move on. No detail yet.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="statement" data-section="Part one" data-color="amber">
+        <p class="statement">One sentence the room should still remember <em>next week</em>.</p>
+        <p class="attribution">Where it comes from, or why it matters</p>
+        <aside class="notes">
+          <p>Say it, then stop for three seconds. Let it land before explaining.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="split" data-section="Part one" data-color="amber">
+        <div class="copy">
+          <h2>State the claim this slide proves</h2>
+          <ul class="points">
+            <li data-step><b>First reason.</b> One line of evidence.</li>
+            <li data-step><b>Second reason.</b> One line of evidence.</li>
+            <li data-step><b>Third reason.</b> One line of evidence.</li>
+          </ul>
+        </div>
+        <figure class="visual">
+          <div class="slot">Image or diagram, 4:3<br /><code>&lt;img src="assets/name.png" alt="what it shows"&gt;</code></div>
+          <figcaption>A caption that says what to look at</figcaption>
+        </figure>
+        <aside class="notes">
+          <p>Each press reveals one reason. Point at the figure after the third.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="split" data-section="Part two" data-color="green" data-scene="knockout">
+        <div class="copy">
+          <h2>Take one out and watch the rest</h2>
+          <p class="lede">Click a block to remove it. It comes back after a short delay.</p>
+          <div class="controls">
+            <button type="button" data-action="burst">Remove five</button>
+            <button type="button" data-action="reset">Reset</button>
+            <button type="button" data-expand aria-pressed="false">Expand</button>
+          </div>
+          <dl class="tiles">
+            <div><dt>Standing</dt><dd data-stat="up">0</dd></div>
+            <div><dt>Removed so far</dt><dd data-stat="removed">0</dd></div>
+          </dl>
+        </div>
+        <div class="scene-host" data-scene-host></div>
+        <aside class="notes">
+          <p>Click two blocks while talking, then press Remove five. Point at Standing as it drops and recovers. E expands the scene.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="code" data-section="Part two" data-color="blue">
+        <h2>What the handler does</h2>
+        <pre class="code" data-lines="1|2-3|5"><code>function handle(request) {
+  const input = parse(request.body);
+  if (!input.ok) return reject(input.error);
+
+  return store.save(input.value);
+}</code></pre>
+        <ol class="code-notes">
+          <li><b>Line 1</b> One entry point for every request.</li>
+          <li><b>Lines 2-3</b> Bad input stops here, before any write.</li>
+          <li><b>Line 5</b> Only valid data reaches the store.</li>
+        </ol>
+        <aside class="notes">
+          <p>Each press lights the next group of lines and its note.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="data" data-section="Part two" data-color="blue">
+        <h2>Name the metric and the period</h2>
+        <p class="stat"><data value="10">10x</data><span>What the headline number measures</span></p>
+        <dl class="tiles">
+          <div><dt>Metric one</dt><dd>100</dd></div>
+          <div><dt>Metric two</dt><dd>10</dd></div>
+          <div><dt>Metric three</dt><dd>1</dd></div>
+          <div><dt>Metric four</dt><dd>0</dd></div>
+        </dl>
+        <p class="source">Source: where these numbers come from, and the date they were read</p>
+        <aside class="notes">
+          <p>Lead with the big number. Use the tiles only if someone asks.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="compare" data-section="Part three" data-color="red">
+        <h2>Two ways to do it</h2>
+        <div class="side">
+          <h3>The usual way</h3>
+          <ul>
+            <li>A cost the audience knows</li>
+            <li>A second cost</li>
+            <li>Where it breaks</li>
+          </ul>
+        </div>
+        <div class="side" data-pick>
+          <h3>The way this talk proposes</h3>
+          <ul>
+            <li>What it removes</li>
+            <li>What it adds instead</li>
+            <li>What it costs, said plainly</li>
+          </ul>
+        </div>
+        <aside class="notes">
+          <p>Left first, briefly. Spend the time on the right and say its cost out loud.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="scene" data-section="Part three" data-color="rose" data-scene="rings">
+        <div class="scene-host" data-scene-host></div>
+        <div class="panel">
+          <h2>Name what the scene shows</h2>
+          <p class="lede">One line on what to watch for.</p>
+          <div class="controls">
+            <label>Speed <input type="range" min="0" max="100" data-input="speed" /></label>
+            <button type="button" data-action="reset">Reset</button>
+            <button type="button" data-expand aria-pressed="false">Expand</button>
+          </div>
+          <dl class="tiles">
+            <div><dt>Speed</dt><dd data-stat="speed">0</dd></div>
+            <div><dt>Rings</dt><dd data-stat="rings">0</dd></div>
+          </dl>
+        </div>
+        <aside class="notes">
+          <p>Drag the slider from slow to fast. Expand with E when the room needs to see detail.</p>
+        </aside>
+      </section>
+
+      <section class="slide" data-layout="closing" data-section="Closing" data-color="teal">
+        <h2>Questions</h2>
+        <p class="lede">The one thing to try tomorrow, in a single line.</p>
+        <ul class="links">
+          <li><a href="https://example.com/">example.com/slides</a><small>Slides and source</small></li>
+          <li><a href="https://example.com/">example.com/further-reading</a><small>Further reading</small></li>
+          <li><span>speaker@example.com</span><small>Contact</small></li>
+        </ul>
+        <aside class="notes">
+          <p>Restate the one thing. Keep two backup slides for the likely questions.</p>
+        </aside>
+      </section>
+
+      <div class="chrome" aria-hidden="true">
+        <span class="chrome-section"></span>
+        <span class="chrome-count"></span>
+        <span class="chrome-bar"></span>
+      </div>
+    </main>
+
+    <p class="sr-only" aria-live="polite" id="live"></p>
+
+    <aside class="drawer" id="drawer" aria-label="Speaker notes" hidden></aside>
+
+    <aside class="presenter" aria-label="Presenter view" hidden>
+      <button type="button" class="clock" id="clock" title="Click to restart">00:00</button>
+      <div><p class="presenter-label">Next</p><div id="next"></div></div>
+      <div class="presenter-notes" id="presenter-notes"></div>
+    </aside>
+
+    <dialog id="help" aria-labelledby="help-title">
+      <h2 id="help-title">Keys</h2>
+      <table>
+        <tr><td><kbd>&rarr;</kbd> <kbd>Space</kbd> <kbd>PgDn</kbd></td><td>Next step or slide</td></tr>
+        <tr><td><kbd>&larr;</kbd> <kbd>PgUp</kbd></td><td>Back</td></tr>
+        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First or last slide</td></tr>
+        <tr><td><kbd>O</kbd></td><td>Overview of every slide</td></tr>
+        <tr><td><kbd>S</kbd></td><td>Speaker notes under the slide</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Presenter window: notes, next slide, timer</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Expand the scene to the full slide</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Reset the scene</td></tr>
+        <tr><td><kbd>D</kbd></td><td>Terminal demo</td></tr>
+        <tr><td><kbd>B</kbd></td><td>Blank the screen</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Browser full screen</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close or collapse</td></tr>
+      </table>
+    </dialog>
+
+    <dialog id="overview" aria-label="All slides">
+      <div class="grid"></div>
+    </dialog>
+
+    <dialog id="demo" aria-label="Terminal demo">
+      <div class="demo-bar">
+        <div class="runs"></div>
+        <div class="demo-actions">
+          <button type="button" data-do="step">Step</button>
+          <button type="button" data-do="play" aria-pressed="false">Play</button>
+          <button type="button" data-do="restart">Restart</button>
+        </div>
+      </div>
+      <div class="term" role="log"></div>
+    </dialog>
   </body>
 </html>

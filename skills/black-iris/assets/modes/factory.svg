@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
   <title id="title">black-iris factory</title>
   <rect width="256" height="256" rx="56" fill="#2F5D6B"/>
-  <g fill="#D9C9B0"><rect x="40" y="148" width="176" height="16" rx="8"/><rect x="48" y="104" width="36" height="36" rx="8"/><rect x="110" y="104" width="36" height="36" rx="8"/><rect x="172" y="104" width="36" height="36" rx="8"/><circle cx="190" cy="66" r="20"/></g>
+  <g transform="translate(128 123) scale(0.8000) translate(-128.0 -111.0)"><path fill="#EAE6DB" d="M64 164 A70 70 0 0 1 64.0 60.0 A70 70 0 0 1 64 164 Z"/><path fill="#EAE6DB" d="M128 164 A70 70 0 0 1 128.0 60.0 A70 70 0 0 1 128 164 Z"/><path fill="#EAE6DB" d="M192 164 A70 70 0 0 1 192.0 60.0 A70 70 0 0 1 192 164 Z"/><rect x="28" y="172" width="200" height="26" rx="13" fill="#EAE6DB"/><circle cx="208" cy="44" r="20" fill="#EAE6DB"/></g>
 </svg>

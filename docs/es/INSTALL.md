@@ -53,8 +53,14 @@ Desinstalar: `claude plugin uninstall black-iris` y luego
 `claude plugin marketplace remove black-iris`.
 
 Con el indicador puesto y el plugin cargado, cada inicio, reanudacion,
-limpieza y compactacion de sesion reinyecta el cuerpo de la habilidad, las
-nueve referencias y el `MEMORY.md` del proyecto, unas 1.700 lineas. Sin el plugin, el indicador no hace nada.
+limpieza y compactacion de sesion reinyecta el cuerpo de la habilidad y el
+`MEMORY.md` del proyecto, unos 15 KB. Las referencias no se inyectan; el modelo
+lee la que nombra su modo cuando ese modo se activa. Sin el plugin, el
+indicador no hace nada.
+
+El plugin trae otros cuatro hooks de parada, todos apagados hasta que los
+activas: Gates, Memory, Siq y Dabke. Como activar cada uno esta en
+[la guia en ingles](../en/INSTALL.md#optional-refuse-a-stop-while-gates-are-unmet).
 
 Claude for IDE (las extensiones de VS Code y JetBrains) ejecuta el mismo
 Claude Code por debajo y lee los mismos `~/.claude/skills` y lista de plugins.

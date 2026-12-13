@@ -4,7 +4,7 @@ description: Teach as a tutor while working. black-iris domain entry, typed only
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/teacher-mode.svg}
 ---
 
 # black-iris: teacher-mode

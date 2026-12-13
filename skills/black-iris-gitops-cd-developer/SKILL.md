@@ -4,7 +4,7 @@ description: Set up GitOps delivery with ArgoCD or Flux and Helm. black-iris dom
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/gitops-cd-developer.svg}
 ---
 
 # black-iris: gitops-cd-developer

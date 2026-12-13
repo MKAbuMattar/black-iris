@@ -20,18 +20,10 @@ import sys
 from pathlib import Path
 
 
-HEADLINE_PROBES = [
-    ("h1", "mega"),
-    ("h2", "mega-statement"),
-    ("h2", "headline"),
-    ("h2", "qa-text"),
-    ("h2", "flow-headline"),
-]
-
-
 def _strip_tags(s: str) -> str:
     s = re.sub(r"<[^>]+>", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\s+", " ", s).strip()
+    return re.sub(r" ([.,;:!?])", r"\1", s)
 
 
 def _extract_first(html: str, tag: str, cls: str) -> str | None:
@@ -49,11 +41,10 @@ def _extract_notes(slide_html: str) -> str:
 
 
 def _extract_headline(slide_html: str) -> str:
-    for tag, cls in HEADLINE_PROBES:
-        h = _extract_first(slide_html, tag, cls)
-        if h:
-            return h
-    return ""
+    m = re.search(r"<(h1|h2)[^>]*>(.*?)</\1>", slide_html, re.DOTALL)
+    if m:
+        return _strip_tags(m.group(2))
+    return _extract_first(slide_html, "p", "statement") or ""
 
 
 def parse_deck(index_path: Path) -> list[dict]:
@@ -76,9 +67,9 @@ def parse_deck(index_path: Path) -> list[dict]:
                 "section": _attr("data-section"),
                 "color": _attr("data-color"),
                 "scene": _attr("data-scene"),
-                "kicker": _extract_first(s, "p", "kicker") or _extract_first(s, "p", "part"),
+                "kicker": _extract_first(s, "p", "kicker"),
                 "headline": _extract_headline(s),
-                "subtitle": _extract_first(s, "p", "subtitle"),
+                "subtitle": _extract_first(s, "p", "lede"),
                 "notes": _extract_notes(s),
             }
         )
@@ -89,7 +80,7 @@ def write_guide(slides: list[dict], deck_title: str, out_path: Path) -> None:
     lines: list[str] = [f"# {deck_title}, Speaker Guide", ""]
     lines.append(
         f"Per-slide talking points for {len(slides)} slides. "
-        "Press <kbd>S</kbd> in the deck to toggle the same notes inline."
+        "In the deck, S shows the same notes under the slide and P opens the presenter window."
     )
     lines.append("")
 

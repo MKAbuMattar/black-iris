@@ -4,7 +4,7 @@ description: Walk a plan decision by decision, one question at a time. black-iri
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/plan-interview.svg}
 ---
 
 # black-iris: plan-interview

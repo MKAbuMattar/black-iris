@@ -4,7 +4,7 @@ description: Build or refactor a Terraform or OpenTofu module. black-iris domain
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/terraform-module-developer.svg}
 ---
 
 # black-iris: terraform-module-developer

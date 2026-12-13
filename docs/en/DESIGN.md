@@ -1,6 +1,6 @@
 # Design
 
-## One router, ten references
+## One router, one file per mode
 
 `SKILL.md` is a routing table plus the rules that must be true on every reply:
 Shape, Build, the Cut list, the Pre-send check, and one paragraph per mode
@@ -40,8 +40,10 @@ once was a review finding; two derivations had already drifted.
 
 ## The hook
 
-A SessionStart hook, gated by a flag file, prints the skill body and the
-project's `MEMORY.md`. SessionStart is one of four events whose plain stdout
+A SessionStart hook, gated by a flag file, prints the router and the
+project's `MEMORY.md`. Five more hooks ride on the same two events (Siq at
+start and stop, Gates, Memory, and Dabke at stop), and each stays silent until
+its own flag or armed loop exists. SessionStart is one of four events whose plain stdout
 reaches the model; PreCompact is not one of them, and the autodream recipe
 that used it was a no-op. The hook prints its own root path so an always-on
 session can resolve `references/`. It exits 0 on every path.
@@ -111,6 +113,19 @@ is every rule that makes a ledger honest: a green check proves the command
 and not the English, negative controls, independently measured numbers,
 abandonment as a non-success state, three claim classes, and the last-good
 artifact trap.
+
+## Domain entries and the policy lint
+
+The 15 domain entries came from a separate skills repo, and each is laid out
+like a mode: `references/<entry>.md` opening with a `## When` section, deeper
+notes in `references/<entry>/`, templates in `assets/<entry>/`, scripts in
+`<entry>/` at the skill root, and the same three command files. The router
+pays for them with one table row that points at `references/domains.md`, so
+the always-on cost stays one line. The lints enforce what review used to ask
+for: an all-caps booster or a verification ritual in any skill file fails,
+and the model-facing markdown under `skills/` and `commands/` may not grow
+past the byte count in `skills/black-iris/scripts/budget`, a number that is
+only ever lowered.
 
 ## Stable pattern ids
 

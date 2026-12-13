@@ -1,294 +1,217 @@
-// scenes.js, Three.js scene framework for the deck.
+// Scene engine: one WebGL canvas behind the slides. The current slide's scene is
+// drawn inside its [data-scene-host] box, or across the whole stage without one.
 //
-// One <canvas>, one WebGLRenderer, many scenes. Scenes are factory
-// functions registered in the `scenes` map by name; slides reference
-// them via `data-scene="<name>"` and the framework swaps the active
-// scene as the user navigates.
-//
-// THIS FILE IS THE FRAMEWORK + TWO MINIMAL AMBIENT SCENES:
-//   - particles : title-slide ambient (floating points)
-//   - aurora    : section-divider ambient (color-shifting gradient)
-//
-// All other scenes are BUILT PER DECK from the patterns in
-// references/interactive-deck-builder/scene-recipes.md. Do NOT copy a pre-baked topic-specific
-// scene from somewhere else, author it for the concept your deck is
-// actually about.
-//
-// To add a new scene:
-//   1. Read references/interactive-deck-builder/scene-recipes.md and pick the closest pattern.
-//   2. Add a `function create<YourScene>() { ... }` that returns the
-//      contract: { scene, camera, update, setColor, ... }.
-//   3. Register it: scenes["<your-scene-name>"] = create<YourScene>();
-//   4. Add `data-scene="<your-scene-name>"` to the slide.
+// A scene is a factory in `library`. It gets { report, reduced } and returns:
+//   scene, camera      three.js objects
+//   tick(dt, t)        every frame, in seconds
+//   tint(color)        the slide's accent as a THREE.Color
+//   pick(ndc)          optional: pointer down on the host, as normalized coords
+//   actions, inputs    optional: called by [data-action] buttons and [data-input] fields
+//   sync()             optional: push current state through report()
+//   ambient            true if it should hold still under reduced motion
+// report({ key: value }) writes to [data-stat=key] and [data-input=key] on the slide.
 
 import * as THREE from "three";
 
-// --- Renderer --------------------------------------------------------
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas = document.querySelector(".scene-canvas");
+const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+gl.setPixelRatio(Math.min(devicePixelRatio, 2));
+new ResizeObserver(() => gl.setSize(canvas.clientWidth, canvas.clientHeight, false)).observe(canvas);
 
-const canvas = document.getElementById("bg-canvas");
-const renderer = new THREE.WebGLRenderer({
-  canvas,
-  antialias: true,
-  alpha: true,
-  powerPreference: "high-performance",
-});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setClearColor(0x000000, 0);
+const built = {};
+let live = null;
 
-window.addEventListener("resize", () => {
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  for (const s of Object.values(scenes)) {
-    if (s && s.onResize) s.onResize(window.innerWidth, window.innerHeight);
+function report(state) {
+  if (!live) return;
+  for (const [key, value] of Object.entries(state)) {
+    live.slide.querySelectorAll(`[data-stat="${key}"]`).forEach((el) => (el.textContent = value));
+    live.slide.querySelectorAll(`[data-input="${key}"]`).forEach((el) => (el.value = value));
   }
-});
-
-// --- Section accent palette ------------------------------------------
-//
-// Each slide has a `data-color="<key>"` attribute. When the slide
-// activates, the framework calls `scene.setColor(ACCENT[key])` so the
-// scene picks up the section's mood color. Every scene that should
-// participate in the design system implements `setColor`.
-
-const ACCENT = {
-  teal: new THREE.Color("#14b8a6"),
-  red: new THREE.Color("#f87171"),
-  purple: new THREE.Color("#a78bfa"),
-  amber: new THREE.Color("#fbbf24"),
-  green: new THREE.Color("#34d399"),
-  blue: new THREE.Color("#60a5fa"),
-  cyan: new THREE.Color("#22d3ee"),
-  rose: new THREE.Color("#fb7185"),
-  "deep-purple": new THREE.Color("#c084fc"),
-};
-
-// --- Scene: particles (title-slide ambient) --------------------------
-
-function createParticlesScene() {
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
-  camera.position.z = 50;
-
-  const COUNT = 800;
-  const positions = new Float32Array(COUNT * 3);
-  for (let i = 0; i < COUNT; i++) {
-    positions[i * 3] = (Math.random() - 0.5) * 200;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 120;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 120;
-  }
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-
-  const mat = new THREE.PointsMaterial({
-    color: ACCENT.teal,
-    size: 1.2,
-    sizeAttenuation: true,
-    transparent: true,
-    opacity: 0.55,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const points = new THREE.Points(geom, mat);
-  scene.add(points);
-
-  return {
-    scene,
-    camera,
-    onResize(w, h) {
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    },
-    update(dt) {
-      points.rotation.y += dt * 0.04;
-      points.rotation.x += dt * 0.02;
-    },
-    setColor(c) {
-      mat.color.copy(c);
-    },
-    teardown() {
-      geom.dispose();
-      mat.dispose();
-    },
-  };
 }
 
-// --- Scene: aurora (section-divider ambient) -------------------------
-
-function createAuroraScene(soft = false) {
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
-  const uniforms = {
-    u_time: { value: 0 },
-    u_color: { value: new THREE.Color(ACCENT.teal) },
-    u_resolution: {
-      value: new THREE.Vector2(window.innerWidth, window.innerHeight),
-    },
-    u_intensity: { value: soft ? 0.45 : 0.85 },
-  };
-
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: `
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = vec4(position, 1.0); }
-    `,
-    fragmentShader: `
-      precision highp float;
-      varying vec2 vUv;
-      uniform float u_time;
-      uniform vec3 u_color;
-      uniform vec2 u_resolution;
-      uniform float u_intensity;
-
-      vec3 mod289(vec3 x){return x - floor(x * (1.0/289.0)) * 289.0;}
-      vec2 mod289(vec2 x){return x - floor(x * (1.0/289.0)) * 289.0;}
-      vec3 permute(vec3 x){return mod289(((x*34.0)+1.0)*x);}
-      float snoise(vec2 v){
-        const vec4 C = vec4(0.211324865405187, 0.366025403784439,
-                            -0.577350269189626, 0.024390243902439);
-        vec2 i = floor(v + dot(v, C.yy));
-        vec2 x0 = v -   i + dot(i, C.xx);
-        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-        vec4 x12 = x0.xyxy + C.xxzz;
-        x12.xy -= i1;
-        i = mod289(i);
-        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0))
-                + i.x + vec3(0.0, i1.x, 1.0));
-        vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
-        m = m*m; m = m*m;
-        vec3 x = 2.0 * fract(p * C.www) - 1.0;
-        vec3 h = abs(x) - 0.5;
-        vec3 ox = floor(x + 0.5);
-        vec3 a0 = x - ox;
-        m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
-        vec3 g;
-        g.x = a0.x * x0.x + h.x * x0.y;
-        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-        return 130.0 * dot(m, g);
-      }
-
-      void main() {
-        vec2 uv = vUv;
-        float t = u_time * 0.06;
-        float n1 = snoise(vec2(uv.x * 1.6 + t,     uv.y * 2.0 - t * 0.5));
-        float n2 = snoise(vec2(uv.x * 3.0 - t*0.7, uv.y * 1.2 + t * 0.3)) * 0.5;
-        float n  = (n1 + n2) * 0.5 + 0.5;
-        float d = distance(uv, vec2(0.5));
-        float vignette = smoothstep(0.95, 0.25, d);
-        float intensity = pow(n, 2.5) * u_intensity * vignette;
-        vec3 col = u_color * intensity;
-        col += vec3(0.02, 0.02, 0.04) * (1.0 - intensity);
-        gl_FragColor = vec4(col, intensity * 0.95);
-      }
-    `,
-    transparent: true,
-    depthWrite: false,
-  });
-
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-  scene.add(quad);
-
-  return {
-    scene,
-    camera,
-    onResize(w, h) {
-      uniforms.u_resolution.value.set(w, h);
-    },
-    update(dt, t) {
-      uniforms.u_time.value = t;
-    },
-    setColor(c) {
-      uniforms.u_color.value.copy(c);
-    },
-    teardown() {
-      quad.geometry.dispose();
-      material.dispose();
-    },
-  };
+export function show(slide) {
+  const make = library[slide?.dataset.scene];
+  if (!make) return (live = null);
+  const api = (built[slide.dataset.scene] ??= make({ report, reduced }));
+  const host = slide.querySelector("[data-scene-host]");
+  const css = getComputedStyle(slide);
+  live = { api, slide, host };
+  api.scene.background = host ? new THREE.Color(css.getPropertyValue("--surface").trim()) : null;
+  api.tint(new THREE.Color(css.getPropertyValue("--accent").trim()));
+  api.sync?.();
 }
 
-// --- Scene registry --------------------------------------------------
-//
-// Add new scenes here. Names are matched against `data-scene` on slides.
+export const reset = () => live?.api.actions?.reset?.();
 
-const scenes = {
-  particles: createParticlesScene(),
-  aurora: createAuroraScene(false),
-  "aurora-soft": createAuroraScene(true),
-
-  // Add scene factories per deck. Recipes in references/interactive-deck-builder/scene-recipes.md.
-  // Examples:
-  //   "race":             createRaceScene(),
-  //   "particle-flow":    createParticleFlowScene(),
-  //   "click-to-destroy": createClickToDestroyScene(),
-  //   "growth":           createGrowthScene(),
-  //   "force-graph":      createForceGraphScene(),
-  //   ...
-};
-
-// --- Active scene + slide observer -----------------------------------
-
-let active = null;
-
-/**
- * Activate a scene by name. Called by presentation.js when the user
- * navigates to a slide with `data-scene="<name>"`. Idempotent.
- */
-export function activateScene(name, accentKey) {
-  const next = scenes[name];
-  if (!next || next === active) {
-    if (active && accentKey) active.setColor?.(ACCENT[accentKey]);
-    return;
-  }
-  active = next;
-  if (accentKey) active.setColor?.(ACCENT[accentKey]);
-
-  // Toggle pointer events: only enable raycasting on scenes that opt in.
-  canvas.style.pointerEvents = active.onPointerDown ? "auto" : "none";
-}
-
-/**
- * Update the active scene's accent color (called when a slide changes
- * data-color without changing data-scene).
- */
-export function setActiveAccent(accentKey) {
-  if (active && ACCENT[accentKey]) active.setColor?.(ACCENT[accentKey]);
-}
-
-/** Forward a pointer event to the active scene if it raycasts. */
-canvas.addEventListener("pointerdown", (ev) => {
-  if (active && active.onPointerDown) active.onPointerDown(ev);
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-action]");
+  if (el && live?.slide.contains(el)) live.api.actions?.[el.dataset.action]?.();
 });
 
-/** Reset the active scene to its initial state. Called by Reset buttons. */
-export function resetActiveScene() {
-  if (active && active.reset) active.reset();
-}
+document.addEventListener("input", (e) => {
+  const el = e.target.closest("[data-input]");
+  if (el && live?.slide.contains(el)) live.api.inputs?.[el.dataset.input]?.(Number(el.value));
+});
 
-/** Expose the registry for per-scene UI wiring (set up by presentation.js). */
-export function getScene(name) {
-  return scenes[name];
-}
-
-// --- Render loop -----------------------------------------------------
+document.addEventListener("pointerdown", (e) => {
+  if (!live?.api.pick || e.target !== live.host) return;
+  const r = live.host.getBoundingClientRect();
+  live.api.pick(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1));
+});
 
 const clock = new THREE.Clock();
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-  const t = clock.elapsedTime;
-
-  // Tick all scenes, cheap, decouples timing from active state.
-  for (const s of Object.values(scenes)) {
-    if (s && s.update) s.update(dt, t);
+gl.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  gl.setScissorTest(false);
+  gl.setClearColor(0x000000, 0); // scene.background changes the clear color; restore it
+  gl.clear();
+  if (!live) return;
+  const { api, host } = live;
+  if (!(reduced && api.ambient)) api.tick(dt, clock.elapsedTime);
+  const c = canvas.getBoundingClientRect();
+  const r = host ? host.getBoundingClientRect() : c;
+  if (!r.width || !r.height) return;
+  const x = r.left - c.left;
+  const y = c.bottom - r.bottom;
+  gl.setViewport(x, y, r.width, r.height);
+  gl.setScissor(x, y, r.width, r.height);
+  gl.setScissorTest(true);
+  if (api.camera.aspect !== r.width / r.height) {
+    api.camera.aspect = r.width / r.height;
+    api.camera.updateProjectionMatrix();
   }
+  gl.render(api.scene, api.camera);
+});
 
-  renderer.clear();
-  if (active) renderer.render(active.scene, active.camera);
-}
-animate();
+// Scenes. terrain and rings are backdrops; knockout shows pick, actions, and stats.
+// Replace or extend these per deck; the slide only needs data-scene="<key>".
 
-// --- Re-exports useful elsewhere -------------------------------------
+const library = {
+  terrain() {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
+    camera.position.set(0, 3, 9);
+    camera.lookAt(0, -0.6, 0);
+    const geo = new THREE.PlaneGeometry(26, 14, 130, 70).rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const mat = new THREE.PointsMaterial({ size: 0.04, transparent: true, opacity: 0.75 });
+    const field = new THREE.Points(geo, mat);
+    field.position.set(5, -1.4, -1);
+    scene.add(field);
+    const shape = (t) => {
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        pos.setY(i, Math.sin(x * 0.45 + t * 0.4) * 0.35 + Math.cos(z * 0.6 - t * 0.3) * 0.3);
+      }
+      pos.needsUpdate = true;
+    };
+    shape(0);
+    return { scene, camera, ambient: true, tick: (dt, t) => shape(t), tint: (c) => mat.color.copy(c) };
+  },
 
-export { ACCENT, renderer, canvas };
+  rings({ report, reduced }) {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 100);
+    camera.position.z = 12;
+    const group = new THREE.Group();
+    group.position.set(3.4, 0.9, 0);
+    scene.add(group);
+    const COUNT = 9;
+    const mats = [];
+    for (let i = 0; i < COUNT; i++) {
+      const radius = 0.7 + i * 0.32;
+      const points = new THREE.EllipseCurve(0, 0, radius, radius).getPoints(160);
+      const mat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.2 + 0.55 * (1 - i / COUNT) });
+      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), mat);
+      mats.push(mat);
+      group.add(ring);
+    }
+    let speed = reduced ? 0 : 30;
+    const pose = () => group.children.forEach((ring, i) => ring.rotation.set(0.35 + i * 0.05, i * 0.09, 0));
+    const sync = () => report({ speed, rings: COUNT });
+    pose();
+    return {
+      scene,
+      camera,
+      sync,
+      tick(dt) {
+        const k = (speed / 100) * dt;
+        group.children.forEach((ring, i) => {
+          ring.rotation.z += k * (i % 2 ? 1 : -1) * (1 + i * 0.1);
+          ring.rotation.x += k * 0.25;
+        });
+      },
+      tint: (c) => mats.forEach((m) => m.color.copy(c)),
+      inputs: { speed: (v) => ((speed = v), sync()) },
+      actions: { reset: () => ((speed = reduced ? 0 : 30), pose(), sync()) },
+    };
+  },
+
+  knockout({ report }) {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 8.5, 12.5);
+    camera.lookAt(0, 0, 0);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 2.2));
+    const up = new THREE.MeshStandardMaterial({ roughness: 0.55 });
+    const down = new THREE.MeshBasicMaterial({ color: 0x5a636e, wireframe: true });
+    const box = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+    const blocks = [];
+    for (let row = 0; row < 5; row++) {
+      for (let col = 0; col < 6; col++) {
+        const b = new THREE.Mesh(box, up);
+        b.position.set((col - 2.5) * 1.15, 0, (row - 2) * 1.15);
+        b.userData.wait = 0;
+        blocks.push(b);
+        scene.add(b);
+      }
+    }
+    const ray = new THREE.Raycaster();
+    let removed = 0;
+    const sync = () => report({ up: blocks.filter((b) => b.material === up).length, removed });
+    const knock = (b) => {
+      if (b.material !== up) return;
+      b.material = down;
+      b.scale.setScalar(0.7);
+      b.userData.wait = 2.5;
+      removed++;
+    };
+    const raise = (b) => {
+      b.material = up;
+      b.scale.setScalar(1);
+    };
+    return {
+      scene,
+      camera,
+      sync,
+      tick(dt) {
+        let changed = false;
+        for (const b of blocks) {
+          if (b.material === up || (b.userData.wait -= dt) > 0) continue;
+          raise(b);
+          changed = true;
+        }
+        if (changed) sync();
+      },
+      tint: (c) => up.color.copy(c),
+      pick(ndc) {
+        ray.setFromCamera(ndc, camera);
+        const hit = ray.intersectObjects(blocks)[0];
+        if (hit) knock(hit.object), sync();
+      },
+      actions: {
+        burst() {
+          blocks.filter((b) => b.material === up).sort(() => Math.random() - 0.5).slice(0, 5).forEach(knock);
+          sync();
+        },
+        reset() {
+          blocks.forEach(raise);
+          removed = 0;
+          sync();
+        },
+      },
+    };
+  },
+};

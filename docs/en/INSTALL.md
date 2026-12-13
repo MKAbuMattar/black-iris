@@ -51,7 +51,7 @@ Update: `claude plugin marketplace update black-iris`. Uninstall:
 
 With the flag set and the plugin loaded, every session start, resume, clear,
 and compaction re-injects the skill body and the project's `MEMORY.md`, about
-11 KB. The references are not injected; the model reads the one its mode names
+15 KB. The references are not injected; the model reads the one its mode names
 when that mode fires.
 Without the plugin the flag does nothing.
 

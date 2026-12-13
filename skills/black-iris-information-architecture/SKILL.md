@@ -4,7 +4,7 @@ description: Plan a product or feature: site map and phased build plan. black-ir
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/information-architecture.svg}
 ---
 
 # black-iris: information-architecture

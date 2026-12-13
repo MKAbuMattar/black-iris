@@ -4,7 +4,7 @@ description: Build, scaffold, or fix an Agent Skill. black-iris domain entry, ty
 license: GPL-2.0-only
 disable-model-invocation: true
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-metadata: {author: MKAbuMattar, part-of: black-iris}
+metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/domains/skill-builder.svg}
 ---
 
 # black-iris: skill-builder

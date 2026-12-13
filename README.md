@@ -18,7 +18,7 @@
 
 <p align="center"><a href="README.md">English</a> | <a href="docs/es/README.md">Espanol</a> | <a href="docs/ar/README.md">العربية</a></p>
 
-<p align="center">One skill of disciplines for a coding agent. It shapes every reply for a reader with ADHD, cuts AI tells from anything the agent writes, keeps code changes surgical, writes completion gates before long work, fans out isolated ideation branches, writes prompts for other tools, consolidates session memory, hands the session across compaction, loops a task until every gate is met, keeps bulk data out of the context window, and handles commit text, naming, and diff review. One 200-line router plus ten reference files.</p>
+<p align="center">One skill of disciplines for a coding agent. It shapes every reply for a reader with ADHD, cuts AI tells from anything the agent writes, keeps code changes surgical, writes completion gates before long work, fans out isolated ideation branches, convenes a council on a decision, races entrants for one answer, builds and reviews a feature end to end, traces a bug to its root, writes prompts for other tools, consolidates session memory, hands the session across compaction, loops a task until every gate is met, keeps bulk data out of the context window, and handles commit text, naming, and diff review. A router of about 15 KB, held under a 16,000-byte budget, routes 18 modes, 15 of them through their own reference file, plus 15 domain entries for work no mode covers.</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/section-install-en-dark.svg">
@@ -80,6 +80,32 @@ loads everything.
 
 Dial the length with `/black-iris lite`, `full`, or `deep`.
 
+**Domains.** Fifteen entries cover work no mode does. Type the command with
+the task after it, or just ask: "write a go script that fetches these URLs"
+routes to the script entry without the command.
+
+| | Claude Code | Other agents | Example |
+|---|---|---|---|
+| <img src="skills/black-iris/assets/domains/script.svg" width="80" height="80" alt="script"> | `/black-iris:script` | `/black-iris-script` | `/black-iris:script go fetch all URLs in urls.txt in parallel` |
+| <img src="skills/black-iris/assets/domains/gitops-pipeline-developer.svg" width="80" height="80" alt="gitops-pipeline-developer"> | `/black-iris:gitops-pipeline-developer` | `/black-iris-gitops-pipeline-developer` | `/black-iris:gitops-pipeline-developer GitHub Actions release on tag with SemVer and an image scan` |
+| <img src="skills/black-iris/assets/domains/gitops-cd-developer.svg" width="80" height="80" alt="gitops-cd-developer"> | `/black-iris:gitops-cd-developer` | `/black-iris-gitops-cd-developer` | `/black-iris:gitops-cd-developer ArgoCD app of apps for staging and prod` |
+| <img src="skills/black-iris/assets/domains/terraform-module-developer.svg" width="80" height="80" alt="terraform-module-developer"> | `/black-iris:terraform-module-developer` | `/black-iris-terraform-module-developer` | `/black-iris:terraform-module-developer aws s3 bucket with versioning` |
+| <img src="skills/black-iris/assets/domains/pre-commit-setup.svg" width="80" height="80" alt="pre-commit-setup"> | `/black-iris:pre-commit-setup` | `/black-iris-pre-commit-setup` | `/black-iris:pre-commit-setup python repo with ruff and gitleaks` |
+| <img src="skills/black-iris/assets/domains/skill-builder.svg" width="80" height="80" alt="skill-builder"> | `/black-iris:skill-builder` | `/black-iris-skill-builder` | `/black-iris:skill-builder turn my release checklist into a skill` |
+| <img src="skills/black-iris/assets/domains/generic-by-design.svg" width="80" height="80" alt="generic-by-design"> | `/black-iris:generic-by-design` | `/black-iris-generic-by-design` | `/black-iris:generic-by-design scrub this repo before I open-source it` |
+| <img src="skills/black-iris/assets/domains/information-architecture.svg" width="80" height="80" alt="information-architecture"> | `/black-iris:information-architecture` | `/black-iris-information-architecture` | `/black-iris:information-architecture a booking app for a small clinic` |
+| <img src="skills/black-iris/assets/domains/deep-discovery.svg" width="80" height="80" alt="deep-discovery"> | `/black-iris:deep-discovery` | `/black-iris-deep-discovery` | `/black-iris:deep-discovery poke holes in a paid tier for the CLI` |
+| <img src="skills/black-iris/assets/domains/plan-interview.svg" width="80" height="80" alt="plan-interview"> | `/black-iris:plan-interview` | `/black-iris-plan-interview` | `/black-iris:plan-interview grill me on PLAN.md` |
+| <img src="skills/black-iris/assets/domains/architecture-audit.svg" width="80" height="80" alt="architecture-audit"> | `/black-iris:architecture-audit` | `/black-iris-architecture-audit` | `/black-iris:architecture-audit src/billing` |
+| <img src="skills/black-iris/assets/domains/qa.svg" width="80" height="80" alt="qa"> | `/black-iris:qa` | `/black-iris-qa` | `/black-iris:qa the checkout button does nothing on Safari` |
+| <img src="skills/black-iris/assets/domains/interactive-deck-builder.svg" width="80" height="80" alt="interactive-deck-builder"> | `/black-iris:interactive-deck-builder` | `/black-iris-interactive-deck-builder` | `/black-iris:interactive-deck-builder a 10-slide talk on our Kafka migration` |
+| <img src="skills/black-iris/assets/domains/ui-deslop.svg" width="80" height="80" alt="ui-deslop"> | `/black-iris:ui-deslop` | `/black-iris-ui-deslop` | `/black-iris:ui-deslop the landing page in app/page.tsx` |
+| <img src="skills/black-iris/assets/domains/teacher-mode.svg" width="80" height="80" alt="teacher-mode"> | `/black-iris:teacher-mode` | `/black-iris-teacher-mode` | `/black-iris:teacher-mode explain Go channels while we fix this test` |
+
+The script entry writes Bash, Python, JavaScript, TypeScript, Go, or Make;
+the first word picks the language. A mode outranks an entry on its own
+ground: "review this" is Review, "brainstorm" is Ideate.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/section-store-en-dark.svg">
   <img src=".github/assets/readme/section-store-en-light.svg" width="100%" alt="Where it writes">
@@ -88,8 +114,8 @@ Dial the length with `/black-iris lite`, `full`, or `deep`.
 Everything per project goes under `~/.BLACK_IRIS_AGENTS/projects/<slug>/`:
 gate ledgers, memory, scratch. Nothing lands in your repo or in `~/.claude`.
 Set `~/.BLACK_IRIS_AGENTS/always-on` to have the Claude Code hook re-inject
-the whole skill, references included, and your project's memory index at
-every session start.
+the router and your project's memory index at every session start; a mode
+reads its reference when it fires.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/section-repo-en-dark.svg">
@@ -97,18 +123,20 @@ every session start.
 </picture>
 
 - `skills/black-iris/` is the skill: `SKILL.md`, `references/`, `scripts/`.
-- `hooks/` holds three Claude Code hooks on two events. `reinject.sh` re-injects
-  the router at session start. `gates-stop.sh` refuses a stop while gates are
-  unmet, and `memory-stop.sh` asks whether a session is worth harvesting. Both
-  Stop hooks are off until you create their flag file; `docs/en/INSTALL.md` has each.
+- `hooks/` holds six Claude Code hooks on two events, each off until you
+  turn it on. At session start, `reinject.sh` re-injects the router and
+  `siq-start.sh` reads a Siq handoff back. At stop, `gates-stop.sh` refuses a
+  stop while gates are unmet, `memory-stop.sh` asks whether a session is
+  worth harvesting, `siq-stop.sh` asks for a handoff before compaction, and
+  `dabke-stop.sh` walks a Dabke loop to its next step. `docs/en/INSTALL.md`
+  has the switch for each.
 - Root manifests package the same skill for Codex (plugin and marketplace),
   Kimi, Qwen, Gemini, Antigravity, and Pi.
 - `evals/` is the case set and runner. `evals/RESULTS.md` claims no benchmark.
-- 15 domain entries cover work no mode does: scripts in six languages, CI/CD,
-  GitOps, Terraform, pre-commit, skill authoring, planning, refactor audits,
-  QA, decks, UI design, tutoring. Each is a reference like a mode, reached
-  through `references/domains.md`, with a typed command such as
-  `/black-iris:script go ...`.
+- Each domain entry is laid out like a mode: a reference reached through
+  `references/domains.md`, deeper notes and templates beside it, and a typed
+  command. Icons for modes and entries come from
+  `.github/assets/readme/build.py`.
 
 Where things are going: [docs/en/ROADMAP.md](docs/en/ROADMAP.md). How to contribute:
 [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). Why it is built this way:

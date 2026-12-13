@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">black-iris architecture-audit</title>
+  <rect width="256" height="256" rx="56" fill="#D9C9B0"/>
+  <g transform="translate(128 123) scale(0.8511) translate(-131.8 -131.8)"><circle cx="108" cy="108" r="58" fill="none" stroke="#2B2233" stroke-width="24"/><path fill="#2B2233" d="M154.67 154.67 A68 68 0 0 1 225.38 225.38 A68 68 0 0 1 154.67 154.67 Z"/><rect x="84" y="90" width="48" height="14" rx="5" fill="#2B2233"/><rect x="84" y="114" width="30" height="14" rx="5" fill="#2B2233"/></g>
+</svg>

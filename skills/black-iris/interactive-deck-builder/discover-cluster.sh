@@ -85,4 +85,4 @@ heading "HPAs"
 heading "ArgoCD applications (if installed)"
 "${KCTL[@]}" get applications -A 2>/dev/null || echo "ArgoCD CRDs not present"
 
-printf "\n${GREEN}done${NC} ${DIM},  bake these numbers into the deck's Cluster Snapshot section${NC}\n"
+printf "\n${GREEN}done${NC} ${DIM},  bake these numbers into the deck's data slides${NC}\n"
