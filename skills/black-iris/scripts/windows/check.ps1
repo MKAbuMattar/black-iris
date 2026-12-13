@@ -95,7 +95,8 @@ $ritual = '(?i)double[- ]check|think step by step|re-?read \w+( \w+)? before|tak
 $docs = @(Get-ChildItem (Split-Path $skill -Parent) -Recurse -Filter *.md) + @(Get-ChildItem $cmd -Filter *.md)
 $total = 0
 foreach ($f in $docs) {
-  $total += $f.Length
+  # A Windows checkout may turn LF into CRLF; count LF bytes like the other lints.
+  $total += ([IO.File]::ReadAllText($f.FullName) -replace "`r", '').Length
   $fence = $false; $i = 0
   foreach ($line in [IO.File]::ReadAllLines($f.FullName)) {
     $i++
