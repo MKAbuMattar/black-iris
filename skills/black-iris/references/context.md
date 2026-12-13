@@ -29,17 +29,22 @@ The discipline has to cost less than the window it saves.
    matching lines, the one key, the diff between two numbers. If you cannot
    state what you are looking for, you are browsing, and browsing belongs in
    a script that prints its findings.
-2. **One script beats N reads.** Counting functions across 40 files is one
+2. **A one-line filter counts.** `grep -c`, `jq '.field'`, or `awk` that
+   returns a few bytes is the discipline met; a script is for what one
+   filter cannot answer. The trigger is the data, not the tool: a step that
+   counts, filters, or finds something in more than about 20 lines prints
+   the answer, never the raw read.
+3. **One script beats N reads.** Counting functions across 40 files is one
    program that prints one number, never 40 reads and mental arithmetic. The
    model is better used as a code generator than as a data processor, and a
    script that is wrong is wrong visibly, where a misread is wrong silently.
-3. **Print the value, not the container.** A script that ends by printing the
+4. **Print the value, not the container.** A script that ends by printing the
    whole file it just loaded has moved the dump, not removed it. Print the
    match, the count, the key, or a line range you named in advance.
-4. **Bound every read you cannot justify whole.** Line ranges, head and tail,
+5. **Bound every read you cannot justify whole.** Line ranges, head and tail,
    a grep with context. An unbounded read of an artifact you have not sized
    is a bet that it is small.
-5. **Size before you fetch, when sizing is cheap.** A line count, a byte
+6. **Size before you fetch, when sizing is cheap.** A line count, a byte
    count, or a record count costs almost nothing and tells you whether the
    next call is safe. `wc -l` before `cat` is the whole habit.
 
@@ -73,7 +78,10 @@ The rules:
 - **Probe, never assume.** Use such a tool only when you can see it in the
   session's tool list. Naming a tool that is not there wastes a turn and
   teaches the user the skill is broken.
-- **Prefer it for bulk work when it is there.** That is what it is for.
+- **Use it when the native route would dump.** Saved bytes are not saved
+  money: in context-mode's own pre-registered paired test on Opus 5.5, the
+  plugin cost 15 to 33 percent more than Claude Code alone. A filtered shell
+  command that returns a few bytes is already the cheap path.
 - **Apply the same discipline when it is not.** Every rule above works with
   an ordinary shell and an ordinary file read. The tool makes the saving
   larger; it is not what makes the saving correct.

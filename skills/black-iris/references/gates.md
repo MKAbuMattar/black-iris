@@ -93,6 +93,11 @@ the smallest non-sensitive fact that proves a manual gate.
 If you edit a `CHECK:` or `EXPECT:` after it passed, the evidence is stale.
 Clear the box and rerun. Never paste a log into a ledger.
 
+Protect the judge. A check the work itself changed is not evidence: a
+weakened test or a loosened script passes by construction. When the task has
+to touch a check script or test that a gate runs, say so in the report and
+run the gate against the pre-change version too, or mark it manual.
+
 A gate met under one shell or toolchain is met only there. Rerun each check
 under the shell and toolchain it declares, and treat an environment mismatch
 as a failed verification, not as evidence the outcome holds.
@@ -153,13 +158,13 @@ never describes the task as complete, even when every other gate is met.
 Silently deleting a failing gate is the one thing this mode exists to
 prevent.
 
-## Work in four passes
+## Build, then check once
 
-1. Implement the complete deliverable. No placeholders, no deferred
-   remainder.
-2. Reread it as a domain expert and replace the cheap version of each part.
-3. Hunt correctness, integration, portability, and evidence defects. Fix them.
-4. Low-cost polish, then repeat until a full pass finds nothing.
+Implement the complete deliverable: no placeholders, no deferred remainder.
+Then run the ledger. The ledger is the verification; a review pass after
+every step, or a ritual reread of work the checks already cover, costs tokens
+and finds nothing the gates miss. Send each failing gate's own output back
+into the fix, not a summary of it.
 
 Budget the repair loop. Keep fixing while the count of failing gates reaches a
 new minimum. Two consecutive rounds that do not improve the best count means

@@ -3,6 +3,40 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
+## Unreleased
+
+### Changed
+
+- Less ceremony, same checks. Following the "unhobbling agent harnesses"
+  guidance, Gates no longer asks for four review passes over finished work:
+  build it, then run the ledger once. Factory runs security and code review
+  every time and UX and UI only when the diff touches them, so a backend
+  feature costs 5 Agent calls instead of 7. A rebuild round re-reviews
+  security, code, and whatever failed, not all four.
+- Prompt mode writes leaner prompts for current Claude models. It drops
+  "double-check your work", IMPORTANT and MUST boosters, think-step-by-step
+  scaffolds, fixed step recipes, and forced subagent roles, and adds real
+  time and token limits and a way for an unattended agent to report a
+  blocker. Eight new eval cases cover it.
+- Build rule 5 matches the surrounding code's comment density instead of a
+  fixed "fewer comments" rule. A hard-to-undo action now gets 2 or 3 options
+  with a recommendation before anything runs.
+
+- Context mode no longer says to prefer a sandbox tool such as context-mode
+  whenever one is loaded. Its own paired test found it cost 15 to 33 percent
+  more than plain Claude Code; a one-line `grep -c` or `jq` filter now counts
+  as doing it right.
+- CI runs with a read-only token, cancels superseded pull request runs, and
+  pins `actions/checkout` to a commit. The bug report form asks for the
+  black-iris version and lists every mode.
+
+### Added
+
+- Gates: a check the work itself changed is not evidence. Run it against
+  the pre-change version too, or mark the gate manual.
+- Review and Factory: a verdict names the commit it read and covers only
+  that commit.
+
 ## 1.17.0 - 2026-10-19
 
 ### Added

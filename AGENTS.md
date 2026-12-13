@@ -52,9 +52,10 @@ Both must print `clean`. If you changed a count the lint asserts (Shape 10,
 Build 5, Cut list 10, 15 ideate frames), update the assertion in all three
 check scripts: `universal/check.py`, `linux/check.sh`, `windows/check.ps1`.
 
-If you changed `reinject.sh`, dry-run it with a scratch home. The two Stop
-hooks read a JSON payload on stdin; their dry runs are the "Gates Stop hook"
-and "Memory Stop hook" steps in `.github/workflows/check.yml`.
+If you changed `reinject.sh`, dry-run it with a scratch home. The four Stop
+hooks read a JSON payload on stdin. Their dry runs in
+`.github/workflows/check.yml` are the "Gates Stop hook" and "Memory Stop hook"
+steps, plus `tests/test_siq.py` and `tests/test_dabke.py` for Siq and Dabke.
 
 ```bash
 H=$(mktemp -d); mkdir -p "$H/.BLACK_IRIS_AGENTS"; touch "$H/.BLACK_IRIS_AGENTS/always-on"

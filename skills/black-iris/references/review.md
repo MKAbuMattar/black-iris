@@ -17,6 +17,10 @@ noise; the one real bug drowns in it.
 4. **Collect, then rank** by the order below.
 5. **Cut the tail.** Report what matters and say how many you dropped.
 
+A review covers one commit. Name the SHA you read; a pass on an older commit
+says nothing about what landed after it, so a new push gets a re-review of
+the new commits, not a reused verdict.
+
 ## What to flag, in order
 
 1. **Correctness.** It does not do what it says. Wrong condition, off by one,
