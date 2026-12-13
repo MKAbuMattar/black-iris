@@ -32,10 +32,10 @@ the work has to prove itself before it is called done.
 | Long or multi-part task, "gates", "do not stop until done", work that came back half-done | Gates | `references/gates.md` |
 | "ideate", "brainstorm", an open design or architecture question with no canonical answer | Ideate | `references/ideate.md` |
 | Write, fix, adapt, or split a prompt for a named AI tool | Prompt | `references/prompt.md` |
-| `/black-iris:jerash`, "race this", or a bad answer the user wants beaten ("try again", "bad answer" ask first) | Jerash | `references/jerash.md` |
-| "council this", "war room this", "pressure-test this", "debate this", or a decision with named options, stakes, and no single right answer ("should I X or Y", "I am torn between") | Council | `references/council.md` |
+| `/black-iris:jerash`, "race this", or a bad answer the user wants beaten | Jerash | `references/jerash.md` |
+| "council this", "war room this", "pressure-test this", "debate this", or a decision with named options, stakes, and no single right answer | Council | `references/council.md` |
 | "factory this" or `/black-iris:factory <feature>`: spec, build, review, merge one feature | Factory | `references/factory.md` |
-| "autodream" (all three phases), "consolidate memory", "clean up my memory", "episodic", "semantic", or "procedural" memory, "what is stale", "save what we learned", "remember how we did this", why a new session did not know something, end of a session | Memory | `references/memory.md` |
+| "autodream" (all three phases), "consolidate memory", "clean up my memory", "what is stale", "save what we learned", "remember how we did this", why a new session did not know something, end of a session | Memory | `references/memory.md` |
 | "dabke", "loop until done", "keep going without stopping", or `/black-iris:dabke` | Dabke | `references/dabke.md` |
 | "debug this", "why is this failing", "root cause", a flaky test, or Dabke stalled on a gate | Athar | `references/athar.md` |
 | A handoff before compaction, "resume where we left off", "siq", or the Siq Stop hook asking for one | Siq | `references/siq.md` |
@@ -189,8 +189,10 @@ hold before the file is open.
 
 - **Cost.** Ideate is about 8 Agent calls, Council about 11, Factory 5 to 17,
   Jerash 595 at 100 entrants, 91 with `--quick` (16). Typed, each runs.
-  Untyped, offer Ideate, Council, or Jerash in one line with its cost and run
-  it on a yes. Factory runs only typed, because it commits and pushes.
+  Untyped, after a direct answer, offer in one line with its cost: Ideate for
+  an open architecture, public API, or schema question; Council for "should I
+  X or Y"; Jerash for "try again". Run it on a yes. Factory runs only typed,
+  because it commits and pushes.
 - **Gates and Dabke.** A gate is met by exit 0 and its `EXPECT:` match, never
   by its title. Dabke acts at High confidence, or after two investigations on
   a small, reversible change whose check runs at once.
