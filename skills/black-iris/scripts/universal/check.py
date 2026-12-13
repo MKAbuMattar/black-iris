@@ -165,6 +165,13 @@ if cut.is_file():
     if not cut.read_text(encoding="utf-8").endswith(sec):
         hit("references/cut.md has drifted from the Cut list and Pre-send check in SKILL.md")
 
+# Path names stay portable: a control byte or space in a name breaks a Windows
+# checkout before any check can run.
+for base in (SKILL.parent, ROOT / "hooks"):
+    for f in base.rglob("*"):
+        if not re.fullmatch(r"[A-Za-z0-9._@+-]+", f.name):
+            hit(f"{str(f.relative_to(ROOT))!r}: path name is not portable")
+
 hooks = ROOT / "hooks/hooks.json"
 if hooks.exists():
     try:

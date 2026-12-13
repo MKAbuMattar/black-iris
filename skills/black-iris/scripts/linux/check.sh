@@ -92,6 +92,10 @@ if [ -f references/cut.md ]; then
   [ "$(tail -n "$n" references/cut.md)" = "$sec" ] || hit "references/cut.md has drifted from the Cut list and Pre-send check in SKILL.md"
 fi
 
+# Path names stay portable: a control byte or space breaks a Windows checkout.
+bad=$(find .. ../../hooks -name '*[!A-Za-z0-9._@+-]*' | head -5)
+[ -z "$bad" ] || hit "path name is not portable: $bad"
+
 # Hook files parse.
 h=../../hooks
 # python3 can be the Windows Store stub, which exists and exits 49.

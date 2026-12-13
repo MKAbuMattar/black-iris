@@ -117,6 +117,9 @@ if (Test-Path 'references/cut.md') {
   if (-not $ct.EndsWith($sec)) { Hit "references/cut.md has drifted from the Cut list and Pre-send check in SKILL.md" }
 }
 
+# Path names stay portable: a control byte or space breaks a Windows checkout.
+Get-ChildItem -Recurse -Path (Split-Path $skill -Parent),(Join-Path $root 'hooks') | Where-Object { $_.Name -notmatch '^[A-Za-z0-9._@+-]+$' } | ForEach-Object { Hit "path name is not portable: $($_.FullName)" }
+
 $hooks = Join-Path $root 'hooks\hooks.json'
 if (Test-Path $hooks) { try { Get-Content $hooks -Raw | ConvertFrom-Json | Out-Null } catch { Hit "hooks.json is not valid JSON: $_" } }
 
