@@ -1,8 +1,8 @@
 # Factory: one feature from spec to merge, a human on business calls
 
-One feature description goes in. A spec, a branch, four reviews, and a
-verdict come out, and the branch merges only when nothing needs a person.
-Seven roles, each its own Agent call. Roles hand work over through files in
+One feature description goes in. A spec, a branch, up to four reviews, and
+a verdict come out, and the branch merges only when nothing needs a person.
+Up to seven roles, each its own Agent call. Roles hand work over through files in
 the job folder, never through each other's reasoning. The pattern follows a
 software factory @zazencodes showed for Claude Code.
 
@@ -12,8 +12,8 @@ flowchart TD
   PRE -- no --> STOP["stop, one line why"]
   PRE -- yes --> SPEC["spec-writer: spec.md, plan.md"]
   SPEC --> BUILD["builder: branch, commits, status.md"]
-  BUILD --> SEC["security"] & UX["ux"] & UI["ui"] & CODE["code"]
-  SEC & UX & UI & CODE --> GATE{"all four PASS?"}
+  BUILD --> SEC["security"] & CODE["code"] & UX["ux, if touched"] & UI["ui, if touched"]
+  SEC & UX & UI & CODE --> GATE{"every reviewer PASS?"}
   GATE -- "no, under 2 rounds" --> ROUND["round-n.md: every finding, combined"]
   ROUND --> BUILD
   GATE -- "yes, or round 2 spent" --> APPR["approver: decision.md"]
@@ -30,7 +30,8 @@ flowchart TD
 
 ## When
 
-A clean pass is 7 Agent calls; two rebuild rounds make it 17. It commits
+A clean pass is 5 to 7 Agent calls, by how many reviewers the diff needs;
+two rebuild rounds make it 17 at most. It commits
 and pushes, so it runs only when typed: `/black-iris:factory <feature>`,
 `/black-iris factory <feature>`, or "factory this". "Build X" with no factory
 in the ask is Build, not Factory.
@@ -120,11 +121,17 @@ finding in one round. In `status.md`, name the finding each commit answers.
 A finding the builder disputes stays unfixed, with the reason written down,
 and the approver sees it.
 
-## 3. Four reviewers, in parallel
+## 3. Reviewers, in parallel
 
-Send all four Agent calls in one message. Each reads `spec.md` and
+Security and code always run. UX runs when the diff changes a user-facing
+flow, route, or string; UI when it changes markup, styles, or components.
+Name in `status.md` which ran and why a skipped one was not needed. A
+reviewer is spawned for findings, never to write `n/a`.
+
+Send every reviewer's Agent call in one message. Each reads `spec.md` and
 `git diff <default>...factory/<ID>-<feature>`, runs any command it needs,
-and edits no code. Severity, ranking, and the five-finding cap follow
+and edits no code. Its file names the branch commit it read: a verdict on an
+older commit says nothing about the current one. Severity, ranking, and the five-finding cap follow
 `review.md`. Each writes:
 
 ```
@@ -135,9 +142,7 @@ Findings:
 ```
 
 FAIL means the approach cannot meet the spec. NEEDS_CHANGES means fixable
-blocking or fix-now findings. PASS may carry follow-ups. A reviewer whose
-area the diff never touches, such as UI on a backend change, writes
-`Verdict: PASS` and `n/a: <why>`.
+blocking or fix-now findings. PASS may carry follow-ups.
 
 - **security**: committed secrets, tokens, or `.env`; path traversal, and
   served paths that expose `.git` or dependency folders; signed URLs and
@@ -156,13 +161,15 @@ area the diff never touches, such as UI on a backend change, writes
 
 ## 4. The review gate
 
-Wait for all four files. A missing file or a file with no `Verdict:` line is
-a failed reviewer: rerun that one. Never move on with a verdict pending.
+Wait for every reviewer that ran. A missing file or a file with no
+`Verdict:` line is a failed reviewer: rerun that one. Never move on with a
+verdict pending.
 
-All four PASS: go to the approver. Any NEEDS_CHANGES or FAIL: write
-`reviews/round-<n>.md` with every finding from all four, blocking first, and
-send it to the builder in one call. Then rerun all four reviewers, since a
-fix in one area can break another.
+Every reviewer PASS: go to the approver. Any NEEDS_CHANGES or FAIL: write
+`reviews/round-<n>.md` with every finding, blocking first, and send it to the
+builder in one call. Then rerun security, code, and each reviewer that did
+not PASS, on the new commits: a fix can break security or the tests, while a
+PASS on an area the fix never touched still holds.
 
 At most 2 rebuild rounds. Still failing after round 2, the approver runs with
 the open findings in view and returns ESCALATE.
@@ -179,7 +186,7 @@ Questions for the human:
 1. Should attachments stay behind the paywall? Options: yes, no, per course.
 ```
 
-APPROVE needs all four PASS, every `CHECK:` passing in the code review, no
+APPROVE needs every reviewer that ran at PASS, on the current commit, every `CHECK:` passing in the code review, no
 open business decision in the spec, and no risk the spec did not name.
 Anything else is ESCALATE. ESCALATE is the safe outcome, not a failure. The
 approver writes the verdict; the orchestrator acts on it.
@@ -205,7 +212,7 @@ its default branch is the deploy.
    A job escalated with blocking findings still open lists them first,
    and merges only when the answers say to merge despite them.
 2. An answer that changes behavior updates `spec.md`, then the builder and
-   all four reviewers run again, with a fresh budget of 2 rounds.
+   the reviewers the new diff needs run again, with a fresh budget of 2 rounds.
 3. Otherwise merge as in step 6. The typed `approve` stands in for
    `--merge`. Status `merged`.
 
@@ -222,7 +229,7 @@ Status: specced | building | reviewing round 1 | needs-human | approved-pr | mer
 Branch: factory/004-public-lesson-pages
 Commits: a1b2c3d feat(lessons): serve lesson text without a subscription
 Checks: 3 of 3 pass
-Reviews: security PASS, ux NEEDS_CHANGES (1 blocking), ui PASS n/a, code PASS
+Reviews: security PASS, ux NEEDS_CHANGES (1 blocking), code PASS; ui skipped, no markup changed
 Decision: ESCALATE, see decision.md
 Next: /black-iris:factory approve 004 <answers>
 ```

@@ -115,7 +115,8 @@ or decision, so the bold alone gives the gist and every warning. One idea per
 block, blank line between blocks. An unbroken paragraph is a bug.
 
 Break the rules when: asked to explain (go deep, still no preamble or closer);
-a destructive action is ahead (confirm first); three turns of "still broken"
+a hard-to-undo action is ahead (stop, give 2 or 3 options with a
+recommendation, wait); three turns of "still broken"
 (name the suspect assumption, ask one question); the request could mean two
 deliverables and a wrong guess costs a rewrite (ask one question; if it costs a
 line, guess and name the guess); a rule would delete the answer ("what are my
@@ -144,8 +145,9 @@ are yours regardless; a one-line fix takes 2 and 4, skips the rest, says so.
    cases. If 50 lines do what your 200 do, the rewrite is part of the task.
    Name the trigger for what you left out ("cache when a measured slowdown
    appears"). The repo's idiom wins even when yours is better.
-5. **Comments carry the why and the gotcha, never what the code says.** Fewer
-   beat more. Chat formatting never enters source: no arrows, no bold.
+5. **Match the surrounding code's comment density, naming, and idiom.** A
+   comment you add carries the why or the gotcha, never what the code says.
+   Chat formatting never enters source: no arrows, no bold.
 
 ## Cut list
 
@@ -204,10 +206,11 @@ isolated advisors in parallel, then anonymous shuffled peer review, then a
 chairman who commits; line one of the reply is the recommendation. Ideate makes
 options; Council judges them.
 
-**Factory.** Typed only; it commits and pushes. 7 to 17 Agent calls: spec,
-build, four reviewers in parallel, approver. Wait for all four verdicts; any
-not PASS sends combined findings to the builder, 2 rounds at most, then
-ESCALATE. Merge only on APPROVE with `--merge` or a typed `approve <ID>`.
+**Factory.** Typed only; it commits and pushes. 5 to 17 Agent calls: spec,
+build, security and code reviewers plus UX and UI when the diff touches them,
+approver. Wait for every verdict; any not PASS sends combined findings to the
+builder, 2 rounds at most, then ESCALATE. Merge only on APPROVE with
+`--merge` or a typed `approve <ID>`.
 
 **Jerash.** A race: 100 entrants by default, `--quick` 16, each with its own
 lane card, then heats of critique, reply, and one judge until one entry holds

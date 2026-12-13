@@ -75,6 +75,11 @@ instruction once. When a rule applies to every item or section, say so,
 because a literal reader applies it only where it is written. Start lean and
 add structure only when the first shape fails.
 
+Current Claude models check their own work, think by default, and delegate
+unprompted. Structure that patched older models now costs tokens and buys
+nothing; the diagnostic table below lists what to cut and what replaces it.
+Asking a recent model to write out its reasoning can get the request declined.
+
 **Instruct and open-weight models (Llama, Mistral, Qwen instruct, local
 Ollama).** Ask which model is running first. Shorter, flatter prompts win;
 deep nesting loses coherence. Always include a role in the system prompt, and
@@ -90,8 +95,13 @@ directory. Human-review triggers are mandatory: "stop and ask before deleting
 a file, adding a dependency, or changing the schema". "Done when:" is
 required. Tell current frontier agents "only make changes directly
 requested"; they over-scope and delegate readily. Ask for tool-backed
-evidence, not a separate verifier, for routine work. Use the brief template
-below.
+evidence, not a separate verifier, for routine work. Show real limits: the
+time and token budget, and whether to finish fast or use what is there; a
+budget too small for the task starves the late work. An unattended run needs
+a way to report a blocker (missing file, bad credential, a tool failing
+silently) instead of guessing past it. Prefer general tools such as a shell
+or SQL over a set of overlapping narrow ones, unless the narrow tool enforces
+a boundary. Use the brief template below.
 
 **Inline completion (Copilot).** Write the exact signature, docstring, or
 comment immediately before invoking. Input types, return type, edge cases,
@@ -164,6 +174,11 @@ changes the user's intent.
 | Contradicts an earlier decision | Flag, resolve, include the memory block |
 | No starting or target state for an agent | Add both, concretely |
 | Silent agent | Name when it reports: each checkpoint, any blocker, the final evidence |
+| "Double-check", "verify after each step" | One final check against the done criteria |
+| IMPORTANT, MUST, CRITICAL, "be extra careful" | Normal volume and the reason; effort goes in the harness |
+| A numbered recipe where order does not matter | The goal, the why, and the done criteria |
+| "Always delegate X to a subagent", fixed specialist roles | When delegation pays off; let the model split the work |
+| Hidden or too-small time or token budget | The real limit, and whether to finish fast or use it |
 
 ## Memory block
 
@@ -206,6 +221,7 @@ the reasoning trace.
 ## Constraints (must, must not)
 ## Acceptance criteria (commands to run, expected results)
 ## Action boundaries (stop and ask before: ...)
+## Resources (real time and token limits; finish fast or use them)
 ## Progress evidence (cite tool output, not claims)
 ```
 
