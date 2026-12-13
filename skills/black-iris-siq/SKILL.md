@@ -11,4 +11,4 @@ metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/
 
 Read `../black-iris/references/siq.md` and follow it, with the Cut list and
 Pre-send check in `../black-iris/references/cut.md`. Text after the command
-is the task and its flags; with none, ask for it in one line.
+is the task and its flags; with none, ask for it.

@@ -10,4 +10,4 @@ Run the black-iris Name mode on: $ARGUMENTS
 Read `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/naming.md` and
 follow it, with the Cut list and Pre-send check in
 `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/cut.md`. With no input,
-ask for it in one line.
+ask for it.

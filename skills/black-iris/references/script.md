@@ -64,7 +64,7 @@ header comment.
 ## Done when
 
 The language's validator scores 90% or more and the script runs once on a real or
-fixture input (validators score structure, not behavior). After two fix rounds, report
+fixture input (validators score structure, not behavior). After three fix rounds, report
 any remaining failure with why it is deliberate.
 
 ## Gotchas

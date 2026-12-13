@@ -19,7 +19,8 @@ A repo with a different consistent shape: follow it and say where it departs.
    <provider-version>` fills `assets/terraform-module-developer/templates/terraform/*.tmpl`
    and refuses to overwrite. Repo-root configs (`terraform-docs.yml`, `tflint.hcl`,
    `pre-commit-fragment.yaml`) are in `assets/terraform-module-developer/templates/configs/`;
-   `terraform-module-developer/setup-tooling.sh` installs the tools.
+   copy them to the repo root as `.terraform-docs.yml` and `.tflint.hcl`.
+   `terraform-module-developer/setup-tooling.sh` installs the tools system-wide: ask first.
 3. Read the resource's Registry page: every argument, nested block, exported attribute.
    Descriptions mirror registry wording.
 4. Tests if asked: `references/terraform-module-developer/module-testing.md`.

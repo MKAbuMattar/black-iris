@@ -36,7 +36,7 @@ PR builds lint, test, scan, and build, but never push or update GitOps.
 
 ## Workflow
 
-Extend the repo's existing pipeline and configs rather than replacing them. Templates are in
+Extend the repo's pipeline and configs; never replace them. Templates are in
 `assets/gitops-pipeline-developer/templates/`; drop the `.template` suffix when copying.
 
 1. **Commits and versions**: `commitlint.config.js.template`, `.releaserc.json.template`.
@@ -66,8 +66,7 @@ Extend the repo's existing pipeline and configs rather than replacing them. Temp
 5. **Scorecard**: `gitops-pipeline-developer/compute-score.sh sonar-report.json
    grype-report.json` writes `score.json` and `scorecard.md` and always exits 0; the pipeline
    fails when `aggregate < 70` or `alignments_failed > 0`. Score = 0.35 quality, 0.25 coverage,
-   0.30 security, 0.10 hygiene (override with `SCORE_W_QUALITY`, `SCORE_W_COVERAGE`,
-   `SCORE_W_SECURITY`, `SCORE_W_HYGIENE`). Block only at the PR to `main`; on an existing repo
+   0.30 security, 0.10 hygiene (`SCORE_W_*` env vars override). Block only at the PR to `main`; on an existing repo
    start the threshold near the 60th percentile of the last 10 builds.
 6. **Signing and encryption**: `references/gitops-pipeline-developer/security-levels.md`. Tool
    installs in Setup Tools: `references/gitops-pipeline-developer/supply-chain.md`.

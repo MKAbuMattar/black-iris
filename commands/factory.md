@@ -10,4 +10,4 @@ Run the black-iris Factory mode on: $ARGUMENTS
 Read `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/factory.md` and
 follow it, with the Cut list and Pre-send check in
 `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/cut.md`. With no feature
-in the input or the conversation, ask for it in one line.
+in the input or the conversation, ask for it.

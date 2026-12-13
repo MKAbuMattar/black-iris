@@ -73,8 +73,8 @@ taste calls that change a live design's scope. Commit to at least one specific r
 than only subtracting. Remove the dead CSS and wrappers a removal leaves.
 
 **Done when** the build passes, the patterns are gone from source, the design would look wrong
-on an unrelated product, copy names real things, and no information was lost. Then ask once
-"what still makes this look AI-generated?" and fix what it finds. A running dev server, old
+on an unrelated product, copy names real things, and no information was lost. The final check is
+a grep of the changed files for each pattern you fixed, after a fresh build. A running dev server, old
 `dist/`, or a killed partial build greps as a false clean.
 
 Output: patterns found by number with file:line and counts; the revised design; what the

@@ -9,7 +9,7 @@ candidates, then a resolved design for the one the user picks. Not for reviewing
 (Review mode), greenfield design or a build plan (information-architecture), stress-testing a
 proposal (deep-discovery), or formatting and linting (pre-commit-setup).
 
-Done means about 5-10 candidates, each with a counted deletion test, and for a picked one,
+Done means up to ten candidates (the top five in full, the rest named), each with a counted deletion test, and for a picked one,
 decisions resolved with the user. No code during the audit.
 
 ## Vocabulary

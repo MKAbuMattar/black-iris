@@ -24,6 +24,12 @@ info() { printf '%s%s%s\n' "$BLUE" "$1" "$NC"; }
 ok() { printf '%sPASS%s %s\n' "$GREEN" "$NC" "$1"; }
 warn() { printf '%sWARN%s %s\n' "$YELLOW" "$NC" "$1"; }
 
+case "${1:-}" in
+  -h|--help) echo "Usage: setup-tooling.sh   Install terraform-docs, tflint, trivy, checkov, pre-commit system-wide."; exit 0 ;;
+  "") ;;
+  *) echo "setup-tooling.sh takes no arguments (try --help)" >&2; exit 2 ;;
+esac
+
 # Detect OS
 case "$(uname -s)" in
   Darwin) OS="macos" ;;

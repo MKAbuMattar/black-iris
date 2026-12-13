@@ -8,6 +8,9 @@ root="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 [ -f "${root}/hooks/lib.sh" ] || exit 0
 . "${root}/hooks/lib.sh"
 py=$(find_python) || exit 0
+# Python exits 2 itself when it cannot open the file; check first so a
+# missing script never reads as the deliberate block.
+[ -f "${root}/skills/black-iris/siq/siq.py" ] || exit 0
 "$py" "${root}/skills/black-iris/siq/siq.py" hook stop
 rc=$?
 [ "$rc" -eq 2 ] && exit 2
