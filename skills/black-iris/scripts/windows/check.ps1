@@ -52,10 +52,11 @@ if ($desc.Length -gt 1024) { Hit "description is $($desc.Length) chars, over the
 $cap = [regex]::Match((Get-Content -Raw 'siq/siq.py'), '(?m)^CAP = (\d+)')
 if (-not $cap.Success -or -not (Get-Content -Raw 'references/siq.md').Contains("$($cap.Groups[1].Value) bytes")) { Hit "siq cap in siq.py and references/siq.md disagree" }
 
-$named  = [regex]::Matches($s, '`references/([a-z-]+\.md)`') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+$hubText = if (Test-Path 'references/domains.md') { Get-Content 'references/domains.md' -Raw -Encoding UTF8 } else { '' }
+$named  = [regex]::Matches($s + $hubText, '`references/([a-z-]+\.md)`') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 $onDisk = Get-ChildItem references -Filter *.md | ForEach-Object Name
 foreach ($f in $named)  { if ($f -notin $onDisk) { Hit "SKILL.md points at missing references/$f" } }
-foreach ($f in $onDisk) { if ($f -notin $named)  { Hit "references/$f exists but SKILL.md never points at it" } }
+foreach ($f in $onDisk) { if ($f -notin $named)  { Hit "references/$f exists but neither SKILL.md nor domains.md points at it" } }
 
 # Mode commands: every routed reference has a skills\black-iris-<mode>\ folder.
 $pointed = @()
@@ -70,7 +71,7 @@ foreach ($d in Get-ChildItem -Path (Split-Path $skill -Parent) -Directory -Filte
     if ($f -notin $onDisk) { Hit "$($d.Name)/SKILL.md points at missing references/$f" }
   }
 }
-foreach ($f in $named) { if ($f -ne 'evals.md' -and $f -notin $pointed) { Hit "references/$f is routed but has no skills/black-iris-<mode>/ command" } }
+foreach ($f in $named) { if ($f -notin @('evals.md','domains.md') -and $f -notin $pointed) { Hit "references/$f is routed but has no skills/black-iris-<mode>/ command" } }
 
 $hooks = Join-Path $root 'hooks\hooks.json'
 if (Test-Path $hooks) { try { Get-Content $hooks -Raw | ConvertFrom-Json | Out-Null } catch { Hit "hooks.json is not valid JSON: $_" } }

@@ -104,10 +104,11 @@ every session start.
 - Root manifests package the same skill for Codex (plugin and marketplace),
   Kimi, Qwen, Gemini, Antigravity, and Pi.
 - `evals/` is the case set and runner. `evals/RESULTS.md` claims no benchmark.
-- `collection/` holds 21 standalone skills (scripting, CI/CD, IaC, planning,
-  skill authoring) that install one at a time:
-  `npx skills@latest add MKAbuMattar/black-iris --skill <name>`. The plugin
-  never loads them. See [collection/README.md](collection/README.md).
+- 15 domain entries cover work no mode does: scripts in six languages, CI/CD,
+  GitOps, Terraform, pre-commit, skill authoring, planning, refactor audits,
+  QA, decks, UI design, tutoring. Each is a reference like a mode, reached
+  through `references/domains.md`, with a typed command such as
+  `/black-iris:script go ...`.
 
 Where things are going: [docs/en/ROADMAP.md](docs/en/ROADMAP.md). How to contribute:
 [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md). Why it is built this way:
@@ -116,4 +117,4 @@ hands a session across compaction: [docs/en/SIQ.md](docs/en/SIQ.md).
 
 Lint before committing: `python3 skills/black-iris/scripts/universal/check.py`.
 
-License: GPL-2.0-only for the skill and the repo; each skill under `collection/` ships its own MIT license. See [.github/LICENSE](.github/LICENSE).
+License: GPL-2.0-only for the skill and the whole repo. See [.github/LICENSE](.github/LICENSE).

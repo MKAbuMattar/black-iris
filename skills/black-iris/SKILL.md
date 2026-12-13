@@ -45,6 +45,7 @@ the work has to prove itself before it is called done.
 | Commit message, PR title or body, changelog entry | Ship | `references/ship.md` |
 | Name or rename a variable, function, file, or module | Name | `references/naming.md` |
 | Review a diff or PR someone else wrote | Review | `references/review.md` |
+| A domain no mode covers: a script (shell, Python, JS, TS, Go, Make), CI/CD, GitOps, Terraform, pre-commit, a skill, a plan or site map, a refactor audit, QA issues, an HTML deck, UI design, tutoring | Domains | `references/domains.md` |
 | Diagram a system, workflow, sequence, or state machine | Diagram | Nothing. Use a diagram skill if one is installed. Else Mermaid in a fenced block: pick the diagram type deliberately, one main path with side branches, and never claim it was validated. |
 
 Bare `/black-iris` reads every reference named in the table once before the

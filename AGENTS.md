@@ -11,10 +11,12 @@ packaging.
 3. Invoke the skill on yourself. Its Shape, Build, and Cut list rules apply to
    every reply and every file you write here.
 
-`collection/` holds 21 standalone skills that install one at a time and are
-not part of the black-iris plugin, since every manifest loads `./skills`
-only. They follow `collection/AGENTS.md`, not the rules below; their gate is
-`bash collection/__SCRIPTS__/validate-all.sh`.
+Domain entries cover work no mode does. Each one is laid out like a mode:
+`references/<entry>.md` with a `## When` section, deeper notes in
+`references/<entry>/`, templates in `assets/<entry>/`, scripts in `<entry>/`
+at the skill root, and the same three command files. The router reaches
+them through one row and `references/domains.md`, so the byte budget pays
+for one line; the lint treats a reference named in `domains.md` as routed.
 
 ## Hard constraints
 

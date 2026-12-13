@@ -120,20 +120,18 @@ jobs:
       - name: Runner syntax
         run: bash -n evals/run.sh
 
-  collection:
+  scripts-parse:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - name: Every collection skill scores 100%, every script parses
-        run: bash collection/__SCRIPTS__/validate-all.sh
-      - name: Frontmatter contract
-        # PEP 723 inline deps; pipx resolves pyyaml without a manifest.
-        run: pipx run collection/__SCRIPTS__/check-frontmatter.py
-      - name: Description discrimination (advisory)
-        continue-on-error: true
-        run: python3 collection/__SCRIPTS__/eval-descriptions.py
+      - name: Every bundled script and template parses
+        run: |
+          C=skills/black-iris
+          find "$C" -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          find "$C" -name '*.py' -print0 | xargs -0 -n1 python3 -m py_compile
+          find "$C" \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
 
   release-ready:
     runs-on: ubuntu-latest

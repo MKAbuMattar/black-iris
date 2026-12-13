@@ -37,16 +37,23 @@ whether to upgrade.
 - Review and Factory: a verdict names the commit it read and covers only
   that commit.
 
-### Moved here
+### Added
 
-- The `MKAbuMattar/skills` collection, with its history, under
-  `collection/`: 21 standalone skills for scripting, CI/CD, Terraform,
-  planning, and skill authoring. Install one with
-  `npx skills@latest add MKAbuMattar/black-iris --skill <name>`. Installing
-  black-iris loads none of them, so a session pays nothing for skills it
-  did not ask for. The collection's `humanizer` and `autodream` were not
-  carried over: black-iris Deslop and Memory do the same jobs, and two
-  skills firing on "humanize this" compete for the request.
+- Domains: 15 entries for work no mode covers, taken from the
+  MKAbuMattar/skills repo with its history. The router sends a matching ask
+  through one row, and each entry has a typed command. `/black-iris:script
+  go ...` writes a script in any of six languages; the first word picks the
+  language. The six language skills became that one entry. Also there:
+  CI pipelines, GitOps delivery, Terraform modules, pre-commit hooks, skill
+  authoring, product planning, idea stress-tests, plan interviews, refactor
+  audits, QA issue filing, HTML decks, UI design cleanup, and tutoring.
+- Every domain file is ASCII now, and the lint covers it; 1,506 em
+  dashes would have pulled the writing toward the tell the Cut list bans.
+
+### Removed
+
+- From that repo, `humanizer` and `autodream` (Deslop and Memory do the
+  same jobs) and `xquik-x-data`.
 
 ## 1.17.0 - 2026-10-19
 

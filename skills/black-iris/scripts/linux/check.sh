@@ -38,8 +38,10 @@ cap=$(sed -n 's/^CAP = \([0-9]*\).*/\1/p' siq/siq.py)
 for f in $(grep -oE '`references/[a-z-]+\.md`' SKILL.md | sed 's#`references/##; s#`##' | sort -u); do
   [ -f "references/$f" ] || hit "SKILL.md points at missing references/$f"
 done
+# Domain entries route through references/domains.md and count as routed.
+routers="SKILL.md"; [ -f references/domains.md ] && routers="SKILL.md references/domains.md"
 for f in references/*.md; do
-  grep -q "\`references/$(basename "$f")\`" SKILL.md || hit "$f exists but SKILL.md never points at it"
+  grep -q "\`references/$(basename "$f")\`" $routers || hit "$f exists but neither SKILL.md nor domains.md points at it"
 done
 
 # Mode commands: every routed reference has a skills/black-iris-<mode>/ folder
@@ -53,8 +55,8 @@ for d in ../black-iris-*/; do
     [ -f "references/$f" ] || hit "$n/SKILL.md points at missing references/$f"
   done
 done
-for f in $(grep -oE '`references/[a-z-]+\.md`' SKILL.md | sed 's#`references/##; s#`##' | sort -u); do
-  [ "$f" = evals.md ] && continue
+for f in $(cat $routers | grep -oE '`references/[a-z-]+\.md`' | sed 's#`references/##; s#`##' | sort -u); do
+  case $f in evals.md|domains.md) continue ;; esac
   grep -lq "\`\.\./black-iris/references/$f\`" ../black-iris-*/SKILL.md 2>/dev/null || hit "references/$f is routed but has no skills/black-iris-<mode>/ command"
 done
 

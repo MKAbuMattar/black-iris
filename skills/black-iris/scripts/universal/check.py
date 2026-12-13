@@ -84,11 +84,16 @@ if not cap or f"{cap.group(1)} bytes" not in (SKILL / "references/siq.md").read_
     hit("siq cap in siq.py and references/siq.md disagree")
 
 named = set(re.findall(r"`references/([a-z-]+\.md)`", skill))
+# Domain entries route through references/domains.md, one hop from the
+# router; they count as routed exactly like a mode the table names.
+hub = SKILL / "references/domains.md"
+if hub.is_file():
+    named |= set(re.findall(r"`references/([a-z-]+\.md)`", hub.read_text(encoding="utf-8")))
 on_disk = {p.name for p in (SKILL / "references").glob("*.md")}
 for f in sorted(named - on_disk):
     hit(f"SKILL.md points at missing references/{f}")
 for f in sorted(on_disk - named):
-    hit(f"references/{f} exists but SKILL.md never points at it")
+    hit(f"references/{f} exists but neither SKILL.md nor domains.md points at it")
 
 # Mode commands: one skills/black-iris-<mode>/ per routed reference, so
 # /black-iris:black-iris-<mode> exists for every mode, and each one points at a
@@ -109,7 +114,7 @@ for d in mode_dirs:
         pointed.add(f)
         if f not in on_disk:
             hit(f"{d.name}/SKILL.md points at missing references/{f}")
-for f in sorted((named - {"evals.md"}) - pointed):
+for f in sorted((named - {"evals.md", "domains.md"}) - pointed):
     hit(f"references/{f} is routed but has no skills/black-iris-<mode>/ command")
 
 hooks = ROOT / "hooks/hooks.json"
