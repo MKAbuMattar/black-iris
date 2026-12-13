@@ -9,11 +9,19 @@ body:
       placeholder: Claude Code 2.x, Codex, dsh, ...
     validations:
       required: true
+  - type: input
+    id: version
+    attributes:
+      label: black-iris version
+      description: From the plugin list, or `version` in package.json.
+      placeholder: "1.17.0"
+    validations:
+      required: true
   - type: dropdown
     id: mode
     attributes:
       label: Mode
-      options: [Shape, Build, Deslop, Gates, Ideate, Prompt, Memory, Ship, Name, Review, Diagram, Hook or install]
+      options: [Shape, Build, Deslop, Gates, Ideate, Council, Factory, Jerash, Prompt, Memory, Dabke, Athar, Siq, Context, Ship, Name, Review, Diagram, Hook or install]
     validations:
       required: true
   - type: textarea
