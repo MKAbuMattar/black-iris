@@ -3,7 +3,7 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
-## Unreleased
+## 1.19.3 - 2026-12-13
 
 ### Fixed
 
