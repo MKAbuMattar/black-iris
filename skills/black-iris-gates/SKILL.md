@@ -9,6 +9,6 @@ metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/
 
 # black-iris: Gates
 
-Read `../black-iris/references/gates.md` and follow it, with the Cut list
-and Pre-send check in `../black-iris/references/cut.md`. Text after the
-command is the input for this mode; with none, ask for it.
+Read `../black-iris/references/gates.md` and follow it, with the writing rules
+in `../black-iris/references/cut.md`. Text after the command is the input for
+this mode; with none, ask for it.

@@ -49,6 +49,9 @@ non-sensitive fact for a manual gate. Never a log.
 `EVIDENCE: 2026-09-09 exit=0 matched "import verification passed"`
 
 - Editing a passed `CHECK:` or `EXPECT:` stales it: clear the box, rerun.
+- **Held** (`- [~]`, plus `RECHECK: <YYYY-MM-DD>`): blocked on someone
+  else, such as an upstream release. Not unmet until that date; report it as
+  held, never as met.
 - A check the work changed is not evidence: say so and also run it against
   the pre-change version, or mark it manual.
 - A pass holds only under the shell or toolchain it ran in.
@@ -63,6 +66,10 @@ Ask how each gate could pass while the outcome is false.
 - **Negative control**: run an absence check against a known positive first.
 - **Measure supplied numbers** from source data; never copy them into
   `EXPECT:`.
+- **Complete, not just green**: `EXPECT:` also rules out a partial run
+  ("0 updates" with 464 errors is a fail), so match the error count too.
+- **A snapshot that moves** ("0 updates upstream") may never hold: give it
+  a cut-off ("0 released before this round began") or a tolerance.
 - **No counterfeit pass**: hiding overflow, widening a tolerance, skipping
   the case, or catching the exception. Name anything omitted.
 - **Three claim classes**: deterministic check, automated inspection

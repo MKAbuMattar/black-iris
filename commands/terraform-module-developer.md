@@ -9,6 +9,6 @@ Run the black-iris terraform-module-developer domain entry on: $ARGUMENTS
 
 Read
 `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/terraform-module-developer.md`
-and follow it, with the Cut list and Pre-send check in
+and follow it, with the writing rules in
 `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/cut.md`. With no task in
 the input or the conversation, ask for it.
