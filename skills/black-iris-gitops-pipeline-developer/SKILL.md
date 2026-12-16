@@ -10,5 +10,5 @@ metadata: {author: MKAbuMattar, part-of: black-iris, logo: ../black-iris/assets/
 # black-iris: gitops-pipeline-developer
 
 Read `../black-iris/references/gitops-pipeline-developer.md` and follow it,
-with the Cut list and Pre-send check in `../black-iris/references/cut.md`.
+with the writing rules in `../black-iris/references/cut.md`.
 Text after the command is the task; with none, ask for it.

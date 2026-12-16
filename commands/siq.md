@@ -8,6 +8,6 @@ allowed-tools: Read, Write, Edit, Bash
 Run the black-iris Siq mode on: $ARGUMENTS
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/siq.md` and follow
-it, with the Cut list and Pre-send check in
+it, with the writing rules in
 `${CLAUDE_PLUGIN_ROOT}/skills/black-iris/references/cut.md`. With no input,
 ask for it.

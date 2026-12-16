@@ -6,7 +6,7 @@ is met or abandoned.
 ## Start
 
 1. **Write the brief for a stranger** (Prompt mode): goal, constraints, what
-   done looks like. The hook replays it every step, after compaction too.
+   done looks like. The hook shows it at step 1; `dabke.py status` after.
 2. **Arm**: `python3 <skill-dir>/dabke/dabke.py start "<brief>" [--max N]`,
    default 40 steps. The next stop binds it to this chat.
 3. **Write `GATES.md`** per `references/gates.md`, the only definition of
@@ -51,10 +51,12 @@ Never log a guess as High.
 - **Every gate met or abandoned.** Write the final report per
   `references/gates.md`.
 - **The step budget.** The last step asks for that report with unmet ids.
-- **A stall.** A stop with no ledger or log change gets one warning; a
-  second ends the loop. Progress or an `ABANDON:` clears it. To ask a
-  blocking question, run `dabke.py stop` first, then ask; re-arm after the
-  answer, or the hook keeps stepping without it.
+- **A stall.** A step is a stop that changed the ledger or log; an idle stop
+  gets one warning, a second ends the loop.
+- **Waiting is not a stall.** On a background job, a deploy, or a question
+  only the user can answer: `dabke.py wait [MINUTES]`, then end the turn. The
+  hook stays quiet, spending no step, until the time passes or the ledger or
+  log changes. A gate blocked for days is held, not waited on.
 - **The user.** An interrupt fires no Stop hook: when the user says stop or
   changes direction, run `dabke.py stop` first.
 

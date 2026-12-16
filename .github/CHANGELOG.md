@@ -3,6 +3,27 @@
 Format follows Keep a Changelog. Entries are written for someone deciding
 whether to upgrade.
 
+## Unreleased
+
+### Added
+
+- Dabke: `dabke.py wait [MINUTES]` for a background job, a deploy, or a
+  question only the user can answer. The hook stays quiet and spends no step
+  until the time passes or the ledger or log changes.
+- Gates: a held gate, `- [~]` with `RECHECK: <date>`, for work blocked on
+  someone else. Dabke leaves it out of the unmet gates until that date, and a
+  loop with only held gates left ends.
+
+### Changed
+
+- Dabke counts a step only when the ledger or log changed, so idle stops no
+  longer use up the budget. The hook shows the brief and full rules once,
+  then a short form, labelled as automated loop text so it does not read as
+  a message from the user.
+- Gates: an `EXPECT:` must also rule out a partial run (match the error
+  count, not just the success words), and a snapshot gate that upstream can
+  move needs a cut-off or a tolerance.
+
 ## 1.19.3 - 2026-12-13
 
 ### Fixed

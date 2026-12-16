@@ -41,13 +41,37 @@ ledger.write_text("- [ ] G1: imports\n  CHECK: x\n- [ ] G2: rejects\nABANDON: G2
 rc, err = stop()
 assert rc == 2 and "Unmet gates: G1." in err and "G2" not in err.split("Unmet gates:")[1].split(".")[0], err
 assert "investigate first" in err and "lockfile" in err and str(log) in err
+assert "not from the user" in err and "dabke.py wait" in err
+
+# later steps: short form, no brief replay; an idle stop is a stall, not a step
+log.write_text("step 2 | G1\n"); rc, err = stop()
+assert rc == 2 and "step 3 of 9" in err and "lockfile" not in err and "fix the import bug" not in err, err
 
 # a stop that changed nothing warns, a second releases
 rc, err = stop()
 assert rc == 2 and "Nothing changed" in err, err
 assert stop() == (0, "") and not (store / "dabke/s1.json").exists()
 
+# wait: quiet, no step and no stall, until the ledger or log changes
+run("start", "waiter"); log.write_text("w0\n"); stop()
+assert "waiting until the user answers" in run("wait").stdout
+assert stop() == (0, "") and stop() == (0, "") and "(waiting)" in run("status").stdout
+log.write_text("w1\n"); rc, err = stop()
+assert rc == 2 and "step 2 of 40" in err and "Nothing changed" not in err, err
+run("wait", "0.0001"); import time; time.sleep(0.05); rc, err = stop()
+assert rc == 2 and "step 3 of 40" in err, err   # time passed: back in the loop
+run("stop")
+
+# held: - [~] is not unmet until its RECHECK: date comes; held alone ends the loop
+run("start", "held"); ledger.write_text("- [~] G4: upstream\n  RECHECK: 2999-01-01\n- [ ] G5: open\n")
+rc, err = stop(); assert rc == 2 and "Unmet gates: G5." in err and "Held: G4." in err, err
+ledger.write_text("- [~] G4: upstream\n  RECHECK: 2000-01-01\n- [x] G5: open\n")
+rc, err = stop(); assert rc == 2 and "Unmet gates: G4." in err, err
+ledger.write_text("- [~] G4: upstream\n  RECHECK: 2999-01-01\n- [x] G5: open\n")
+assert stop() == (0, "")
+
 # budget: the last step asks for the handoff report, the next stop releases
+ledger.write_text("- [ ] G1: imports\n")
 run("start", "again", "--max", "2")
 log.write_text("a\n"); assert stop()[0] == 2
 log.write_text("b\n"); rc, err = stop()
